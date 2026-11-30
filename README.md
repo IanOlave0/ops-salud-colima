@@ -2,7 +2,7 @@
 
 **Observatorio de presión operativa en salud de primer nivel — Colima**
 
-Repositorio del proyecto integrador. Entrega **E0**.
+Repositorio del proyecto integrador. Entregas **E0–E2** publicadas (tags `e0`, `e1`, `e2`).
 
 ---
 
@@ -27,24 +27,28 @@ and exogenous weather signals?
 |---|---|---|
 | Bronce | Raw weekly epidemiological surveillance (DGE) and weekly climate (Open-Meteo) | ✅ 42 and 97 periods |
 | Bronce (private) | Shift-level inventory, consumption, patients, staffing | ⏳ pending authorization |
-| Plata | Clean, typed, validated tables | E1 |
-| Oro | Features and model-ready dataset | E1–E2 |
+| Bronce (E2) | Aggregated DENUE pharmacy counts and municipal polygons (INEGI) | ✅ snapshot 05/2026 |
+| Plata | Clean, typed, validated tables (synthetic inventory, public weekly series, pharmacies by zone) | ✅ E1–E2, regenerable, not versioned |
+| Oro | Weekly Colima indicators and pharmacy density by zone | ✅ E1–E2, regenerable, not versioned |
 
 ## Repo layout
 
 ```
-docs/E0/            Entrega E0: propuesta, ficha técnica, esquema de datos
-src/                Extractores y validador
+docs/E0..E2/        Fichas de entrega, métodos y relatorías
+src/                Extractores, generador sintético y pipelines E1
+src/e2/             Descarga DENUE/Marco e integración geoespacial
+tests/              Pruebas offline (unittest)
 datos_crudos/       Capa Bronce (CSV con url y timestamp de origen)
+datos_plata/, datos_oro/, cuarentena/   Salidas regenerables (no versionadas)
 calidad/            Registros PSP: tiempo y defectos por integrante
-.github/workflows/  Captura automática diaria
+.github/workflows/  Captura diaria de Bronce y pruebas en cada push/PR
 ```
 
 ## Run locally
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-e2.txt   # incluye requirements.txt + GeoPandas para E2
 sudo apt-get install -y poppler-utils
 
 python src/extract_dengue.py
@@ -132,6 +136,9 @@ with INEGI attribution. See `docs/E2/ENTREGA.md`, `docs/E2/fuentes-denue.md`,
 `.github/workflows/bronce.yml` runs daily at 13:00 UTC (07:00 America/Mexico_City), validates
 that both series have at least 36 periods, and commits new data.
 
+`.github/workflows/pruebas.yml` runs the full offline test suite on every push to `main` and
+on every pull request.
+
 ## Data ethics
 
 - Only aggregated, non-identifiable public data is stored in this repository.
@@ -149,6 +156,8 @@ that both series have at least 36 periods, and commits new data.
 
 MIT — see `LICENSE`.
 
-## Entrega E0
+## Entregas
 
-Ver `docs/E0/ENTREGA.md`.
+- E0: `docs/E0/ENTREGA.md`
+- E1: `docs/E1/ENTREGA.md`
+- E2: `docs/E2/ENTREGA.md`

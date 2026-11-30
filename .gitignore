@@ -35,3 +35,5 @@ cuarentena/
 datos_privados/
 .env
 *.token
+# Contactos y cartas de autorización (datos personales)
+contactos_info/
