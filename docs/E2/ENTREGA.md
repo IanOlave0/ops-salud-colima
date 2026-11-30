@@ -3,7 +3,7 @@
 **Proyecto:** Observatorio de presión operativa en salud de primer nivel — Colima
 **Fuente especializada:** DENUE (INEGI) + Marco Geoestadístico
 **Capa:** Bronce → Plata → Oro
-**Estado:** E2 implementado; tag pendiente de revisión final.
+**Estado:** E2 entregado; tag `e2` publicado (commit `66045c8`, 2026-11-23).
 
 ## 1. Alcance
 
@@ -131,6 +131,6 @@ mínimos, agregados y atribuidos.
 - [x] Mapa y atribución.
 - [x] Ética y fuentes.
 - [x] Pruebas offline.
-- [ ] Revisión final de calidad/seguridad.
-- [ ] Merge y tag `e2`.
-- [ ] Registro en el formulario oficial.
+- [x] Revisión final de calidad/seguridad.
+- [x] Merge y tag `e2`.
+- [x] Registro en el formulario oficial.
