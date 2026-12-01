@@ -1,0 +1,113 @@
+"""Equivalencia E3: la optimización no cambia ningún byte de las salidas.
+
+Las huellas esperadas se calcularon con el código del tag ``e2`` (commit
+``66045c8``) sobre la misma entrada corrupta y determinista. Si una prueba
+falla, la optimización cambió resultados: hay que corregirla, no actualizar la
+huella. Una huella solo se actualiza por un cambio de comportamiento
+intencional y documentado (paso 5 de E3).
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from src.generar_sintetico import generar
+import pandas as pd
+
+from src.preprocesar_inventario import (
+    COLUMNAS_ENTRADA,
+    _preparar_csv_temporal,
+    ejecutar,
+)
+
+# Valores corruptos que ejercitan todas las reglas de validación.
+VALORES_RAROS = [
+    "", " ", "-3", "abc", "1.5", " 7 ", "2026-13-01", "20260701", "X",
+    "99999999999999999999999", "0", "2", "None", "+5", "05",
+]
+COLUMNAS_CORRUPTIBLES = [c for c in COLUMNAS_ENTRADA if c != "es_sintetico"]
+
+ESPERADO = {
+    "plata": "f987a8c082c57b7cc14e7a3117e7404fa4d55acc22f1ee4a4b29f2e282d3e9ed",
+    "reducido": "b74650cf9a6a970a2b10c00f59dbebd97fa9480cc3422f4f22350863e7324555",
+    "cuarentena": "e265e0a57a24bb6795320a7b46479d66f52132ea5350bea761f8d18be5a65ead",
+    "reporte": "6e483a0ceab32ebb7f83fba2bd74385655ed53dfd256484cdd2509bc364b5323",
+}
+
+
+def construir_entrada(destino: Path) -> Path:
+    """Inventario real simulado (es_sintetico=0) con defectos deterministas."""
+    filas, _ = generar(seed=7, dias=15, unidades=("U01", "U02", "U03"))
+    filas = [{c: str(f[c]) for c in COLUMNAS_ENTRADA} for f in filas]
+    for fila in filas:
+        fila["es_sintetico"] = "0"
+    rng = np.random.default_rng(2026)
+    for _ in range(120):
+        i = int(rng.integers(len(filas)))
+        columna = COLUMNAS_CORRUPTIBLES[int(rng.integers(len(COLUMNAS_CORRUPTIBLES)))]
+        filas[i][columna] = VALORES_RAROS[int(rng.integers(len(VALORES_RAROS)))]
+    filas += [dict(filas[int(i)]) for i in rng.integers(len(filas), size=6)]
+
+    entrada = destino / "entrada" / "inventario.csv"
+    entrada.parent.mkdir(parents=True)
+    with entrada.open("w", encoding="utf-8", newline="") as archivo:
+        escritor = csv.DictWriter(archivo, fieldnames=COLUMNAS_ENTRADA, lineterminator="\n")
+        escritor.writeheader()
+        escritor.writerows(filas)
+    return entrada
+
+
+def huellas(ejecutar_fn, destino: Path) -> dict[str, str]:
+    """Corre el pipeline y devuelve el SHA-256 de cada salida."""
+    entrada = construir_entrada(destino)
+    salida = destino / "salida"
+    rutas = {
+        "plata": salida / "plata.csv",
+        "reducido": salida / "reducido.csv",
+        "cuarentena": salida / "cuarentena.csv",
+        "reporte": salida / "reporte.json",
+    }
+    ejecutar_fn(entrada=entrada, fuente="real", **rutas)
+    resultado = {}
+    for nombre, ruta in rutas.items():
+        datos = ruta.read_bytes()
+        if nombre == "reporte":  # contiene rutas absolutas temporales
+            datos = datos.replace(str(destino).encode(), b"<TMP>")
+        resultado[nombre] = hashlib.sha256(datos).hexdigest()
+    return resultado
+
+
+class EquivalenciaE3Test(unittest.TestCase):
+    def test_salidas_identicas_a_e2(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            obtenido = huellas(ejecutar, Path(tmp))
+        self.assertEqual(obtenido, ESPERADO)
+
+    def test_csv_por_bloques_igual_a_pandas(self) -> None:
+        """Flotantes raros, NaN y varios bloques dan los mismos bytes."""
+        valores = [0.1, -0.0, 1e-7, 123456789.1234567, float("nan"),
+                   float("inf"), -float("inf"), 2.5, -3.0000005]
+        n = 45_123  # más de dos bloques de escritura
+        df = pd.DataFrame({
+            "texto": [f"a,{i}" if i % 7 == 0 else f"b{i}" for i in range(n)],
+            "entero": range(n),
+            "flotante": [valores[i % len(valores)] for i in range(n)],
+        })
+        with tempfile.TemporaryDirectory() as tmp:
+            for datos in (df, df.iloc[0:0]):
+                destino = Path(tmp) / f"nuevo_{len(datos)}.csv"
+                temporal = _preparar_csv_temporal(datos, destino)
+                referencia = Path(tmp) / f"ref_{len(datos)}.csv"
+                datos.to_csv(referencia, index=False, encoding="utf-8",
+                             lineterminator="\n", float_format="%.6f")
+                self.assertEqual(temporal.read_bytes(), referencia.read_bytes())
+
+
+if __name__ == "__main__":
+    unittest.main()
