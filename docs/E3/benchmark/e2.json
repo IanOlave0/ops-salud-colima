@@ -1,0 +1,156 @@
+{
+  "version": "e2",
+  "entorno": {
+    "python": "3.13.5",
+    "pandas": "2.3.3",
+    "numpy": "2.5.5",
+    "sistema": "Linux 6.12.48+deb13-amd64",
+    "procesador": "x86_64"
+  },
+  "tamanos": {
+    "base": {
+      "filas": 3600,
+      "unidades": 2,
+      "dias": 120,
+      "repeticiones": 5,
+      "segundos": [
+        0.4888,
+        0.4778,
+        0.4833,
+        0.515,
+        0.4639
+      ],
+      "segundos_mediana": 0.4833,
+      "rss_pico_mb_mediana": 79.6,
+      "rss_import_mb_mediana": 67.3,
+      "sha256": {
+        "plata": "24dc05ae60506b3968003bcc4cf3055555bd4c64d0569c7eff3ee4627ffed231",
+        "reducido": "427d036211868608407b6caa2cbad0df25a8d152ea09a9485b2f9f3e65b00ecb",
+        "cuarentena": "58d23a33ba5ade772e50f493a308bcc588501fe55ed0b597505c7c5f428a4a7d",
+        "reporte": "fa6732a6f66674675d7638a77e8d7c1bf1dbde8255fbb196f04d6fb19ef6c779"
+      },
+      "deterministico": true,
+      "etapas_cumtime_s": {
+        "_leer_entrada": 0.0108,
+        "_verificar_procedencia": 0.0031,
+        "_validar_y_separar": 0.1971,
+        "_imputar": 0.0106,
+        "_tratar_atipicos": 0.1556,
+        "_transformar": 0.0075,
+        "exigir_plata": 0.0354,
+        "_diagnostico_mecanismos": 0.0235,
+        "_preparar_csv_temporal": 0.1471,
+        "_publicar_temporales": 0.0006
+      },
+      "segundos_con_perfilador": 0.6279
+    },
+    "forma_real": {
+      "filas": 3660,
+      "unidades": 4,
+      "dias": 61,
+      "repeticiones": 5,
+      "segundos": [
+        0.3079,
+        0.339,
+        0.3127,
+        0.311,
+        0.3065
+      ],
+      "segundos_mediana": 0.311,
+      "rss_pico_mb_mediana": 79.8,
+      "rss_import_mb_mediana": 67.4,
+      "sha256": {
+        "plata": "f9042368759fe1b64d340652a597d99190e8ca08c7fc6c52f83eaeda97261aec",
+        "reducido": "5bbec9709e37aaa7c959e56a64115ee822ec867334afff11be32e868cf6ca84a",
+        "cuarentena": "58d23a33ba5ade772e50f493a308bcc588501fe55ed0b597505c7c5f428a4a7d",
+        "reporte": "63ffbad6b1eb3fb33e8de36863b725f7fba9e7f37d4e2c4758e39c20055b7aa1"
+      },
+      "deterministico": true,
+      "etapas_cumtime_s": {
+        "_leer_entrada": 0.0088,
+        "_verificar_procedencia": 0.0024,
+        "_validar_y_separar": 0.1555,
+        "_imputar": 0.0088,
+        "_tratar_atipicos": 0.252,
+        "_transformar": 0.0063,
+        "exigir_plata": 0.0311,
+        "_diagnostico_mecanismos": 0.0227,
+        "_preparar_csv_temporal": 0.1413,
+        "_publicar_temporales": 0.0006
+      },
+      "segundos_con_perfilador": 0.6639
+    },
+    "x10": {
+      "filas": 36000,
+      "unidades": 20,
+      "dias": 120,
+      "repeticiones": 5,
+      "segundos": [
+        2.0974,
+        2.1234,
+        2.1996,
+        2.1098,
+        2.146
+      ],
+      "segundos_mediana": 2.1234,
+      "rss_pico_mb_mediana": 131.7,
+      "rss_import_mb_mediana": 67.3,
+      "sha256": {
+        "plata": "c2389cc111997d0e2b889d22ed3f3f640c8d8ffcee9bedfdaa440aa5b1751a6c",
+        "reducido": "6a46172db0d80aa1443fdcbd365ff33ee9acd705b1d1f8cc6de68cb1b783ac05",
+        "cuarentena": "58d23a33ba5ade772e50f493a308bcc588501fe55ed0b597505c7c5f428a4a7d",
+        "reporte": "100dffcde091cb8d5c31c120978e75c5f13163d3f6320136b1052877892c7f59"
+      },
+      "deterministico": true,
+      "etapas_cumtime_s": {
+        "_leer_entrada": 0.0436,
+        "_verificar_procedencia": 0.0156,
+        "_validar_y_separar": 1.4997,
+        "_imputar": 0.0126,
+        "_tratar_atipicos": 1.2401,
+        "_transformar": 0.0134,
+        "exigir_plata": 0.1607,
+        "_diagnostico_mecanismos": 0.0769,
+        "_preparar_csv_temporal": 1.3232,
+        "_publicar_temporales": 0.0044
+      },
+      "segundos_con_perfilador": 4.529
+    },
+    "x60": {
+      "filas": 216000,
+      "unidades": 120,
+      "dias": 120,
+      "repeticiones": 5,
+      "segundos": [
+        12.378,
+        12.2708,
+        12.3366,
+        12.6353,
+        12.275
+      ],
+      "segundos_mediana": 12.3366,
+      "rss_pico_mb_mediana": 446.2,
+      "rss_import_mb_mediana": 67.4,
+      "sha256": {
+        "plata": "454d0434118b92d33c548207f7f97a365ee13988dcb6a733b9f5190e308dd4de",
+        "reducido": "36364398e819bff3a9dd30e28fbf9b6014f69328e5b5b5d23233f38c8e8f5d0f",
+        "cuarentena": "58d23a33ba5ade772e50f493a308bcc588501fe55ed0b597505c7c5f428a4a7d",
+        "reporte": "13a4525c02387b31a3842ac94b2c70bb7bea79d2a23533f81e6d9647540b89d3"
+      },
+      "deterministico": true,
+      "etapas_cumtime_s": {
+        "_leer_entrada": 0.209,
+        "_verificar_procedencia": 0.0874,
+        "_validar_y_separar": 8.8925,
+        "_imputar": 0.0366,
+        "_tratar_atipicos": 7.1219,
+        "_transformar": 0.0374,
+        "exigir_plata": 0.8584,
+        "_diagnostico_mecanismos": 0.3825,
+        "_preparar_csv_temporal": 7.8588,
+        "_publicar_temporales": 0.0261
+      },
+      "segundos_con_perfilador": 26.2181
+    }
+  }
+}
