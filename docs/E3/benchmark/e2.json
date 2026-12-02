@@ -14,14 +14,14 @@
       "dias": 120,
       "repeticiones": 5,
       "segundos": [
-        0.4888,
-        0.4778,
-        0.4833,
-        0.515,
-        0.4639
+        0.4801,
+        0.4836,
+        0.4821,
+        0.485,
+        0.4813
       ],
-      "segundos_mediana": 0.4833,
-      "rss_pico_mb_mediana": 79.6,
+      "segundos_mediana": 0.4821,
+      "rss_pico_mb_mediana": 79.5,
       "rss_import_mb_mediana": 67.3,
       "sha256": {
         "plata": "24dc05ae60506b3968003bcc4cf3055555bd4c64d0569c7eff3ee4627ffed231",
@@ -31,18 +31,18 @@
       },
       "deterministico": true,
       "etapas_cumtime_s": {
-        "_leer_entrada": 0.0108,
-        "_verificar_procedencia": 0.0031,
-        "_validar_y_separar": 0.1971,
-        "_imputar": 0.0106,
-        "_tratar_atipicos": 0.1556,
-        "_transformar": 0.0075,
-        "exigir_plata": 0.0354,
-        "_diagnostico_mecanismos": 0.0235,
-        "_preparar_csv_temporal": 0.1471,
-        "_publicar_temporales": 0.0006
+        "_leer_entrada": 0.0155,
+        "_verificar_procedencia": 0.0048,
+        "_validar_y_separar": 0.3075,
+        "_imputar": 0.017,
+        "_tratar_atipicos": 0.2614,
+        "_transformar": 0.0128,
+        "exigir_plata": 0.0656,
+        "_diagnostico_mecanismos": 0.042,
+        "_preparar_csv_temporal": 0.281,
+        "_publicar_temporales": 0.001
       },
-      "segundos_con_perfilador": 0.6279
+      "segundos_con_perfilador": 1.0759
     },
     "forma_real": {
       "filas": 3660,
@@ -50,15 +50,15 @@
       "dias": 61,
       "repeticiones": 5,
       "segundos": [
-        0.3079,
-        0.339,
-        0.3127,
-        0.311,
-        0.3065
+        0.338,
+        0.3066,
+        0.3046,
+        0.3206,
+        0.3002
       ],
-      "segundos_mediana": 0.311,
+      "segundos_mediana": 0.3066,
       "rss_pico_mb_mediana": 79.8,
-      "rss_import_mb_mediana": 67.4,
+      "rss_import_mb_mediana": 67.3,
       "sha256": {
         "plata": "f9042368759fe1b64d340652a597d99190e8ca08c7fc6c52f83eaeda97261aec",
         "reducido": "5bbec9709e37aaa7c959e56a64115ee822ec867334afff11be32e868cf6ca84a",
@@ -67,18 +67,18 @@
       },
       "deterministico": true,
       "etapas_cumtime_s": {
-        "_leer_entrada": 0.0088,
+        "_leer_entrada": 0.0084,
         "_verificar_procedencia": 0.0024,
-        "_validar_y_separar": 0.1555,
-        "_imputar": 0.0088,
-        "_tratar_atipicos": 0.252,
-        "_transformar": 0.0063,
-        "exigir_plata": 0.0311,
-        "_diagnostico_mecanismos": 0.0227,
-        "_preparar_csv_temporal": 0.1413,
+        "_validar_y_separar": 0.1562,
+        "_imputar": 0.0083,
+        "_tratar_atipicos": 0.2386,
+        "_transformar": 0.0062,
+        "exigir_plata": 0.0313,
+        "_diagnostico_mecanismos": 0.0218,
+        "_preparar_csv_temporal": 0.1408,
         "_publicar_temporales": 0.0006
       },
-      "segundos_con_perfilador": 0.6639
+      "segundos_con_perfilador": 0.6472
     },
     "x10": {
       "filas": 36000,
@@ -86,14 +86,14 @@
       "dias": 120,
       "repeticiones": 5,
       "segundos": [
-        2.0974,
-        2.1234,
-        2.1996,
-        2.1098,
-        2.146
+        2.0591,
+        2.0831,
+        2.0557,
+        2.096,
+        2.0547
       ],
-      "segundos_mediana": 2.1234,
-      "rss_pico_mb_mediana": 131.7,
+      "segundos_mediana": 2.0591,
+      "rss_pico_mb_mediana": 131.8,
       "rss_import_mb_mediana": 67.3,
       "sha256": {
         "plata": "c2389cc111997d0e2b889d22ed3f3f640c8d8ffcee9bedfdaa440aa5b1751a6c",
@@ -103,18 +103,18 @@
       },
       "deterministico": true,
       "etapas_cumtime_s": {
-        "_leer_entrada": 0.0436,
-        "_verificar_procedencia": 0.0156,
-        "_validar_y_separar": 1.4997,
-        "_imputar": 0.0126,
-        "_tratar_atipicos": 1.2401,
-        "_transformar": 0.0134,
-        "exigir_plata": 0.1607,
-        "_diagnostico_mecanismos": 0.0769,
-        "_preparar_csv_temporal": 1.3232,
-        "_publicar_temporales": 0.0044
+        "_leer_entrada": 0.0755,
+        "_verificar_procedencia": 0.0294,
+        "_validar_y_separar": 2.7997,
+        "_imputar": 0.0214,
+        "_tratar_atipicos": 2.2606,
+        "_transformar": 0.0207,
+        "exigir_plata": 0.3098,
+        "_diagnostico_mecanismos": 0.1462,
+        "_preparar_csv_temporal": 2.5371,
+        "_publicar_temporales": 0.0076
       },
-      "segundos_con_perfilador": 4.529
+      "segundos_con_perfilador": 8.452
     },
     "x60": {
       "filas": 216000,
@@ -122,14 +122,14 @@
       "dias": 120,
       "repeticiones": 5,
       "segundos": [
-        12.378,
-        12.2708,
-        12.3366,
-        12.6353,
-        12.275
+        16.685,
+        12.2776,
+        12.3305,
+        12.3583,
+        12.2456
       ],
-      "segundos_mediana": 12.3366,
-      "rss_pico_mb_mediana": 446.2,
+      "segundos_mediana": 12.3305,
+      "rss_pico_mb_mediana": 444.9,
       "rss_import_mb_mediana": 67.4,
       "sha256": {
         "plata": "454d0434118b92d33c548207f7f97a365ee13988dcb6a733b9f5190e308dd4de",
@@ -139,18 +139,18 @@
       },
       "deterministico": true,
       "etapas_cumtime_s": {
-        "_leer_entrada": 0.209,
-        "_verificar_procedencia": 0.0874,
-        "_validar_y_separar": 8.8925,
-        "_imputar": 0.0366,
-        "_tratar_atipicos": 7.1219,
-        "_transformar": 0.0374,
-        "exigir_plata": 0.8584,
-        "_diagnostico_mecanismos": 0.3825,
-        "_preparar_csv_temporal": 7.8588,
-        "_publicar_temporales": 0.0261
+        "_leer_entrada": 0.2126,
+        "_verificar_procedencia": 0.0891,
+        "_validar_y_separar": 9.0005,
+        "_imputar": 0.0376,
+        "_tratar_atipicos": 7.4788,
+        "_transformar": 0.0378,
+        "exigir_plata": 0.8883,
+        "_diagnostico_mecanismos": 0.3923,
+        "_preparar_csv_temporal": 7.9815,
+        "_publicar_temporales": 0.0263
       },
-      "segundos_con_perfilador": 26.2181
+      "segundos_con_perfilador": 26.8662
     }
   }
 }
