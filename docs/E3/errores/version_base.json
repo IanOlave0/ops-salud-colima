@@ -1,0 +1,10 @@
+{
+  "mae_consumo": 0.0,
+  "rmse_consumo": 0.0,
+  "mae_personal": 0.2083,
+  "rmse_personal": 0.5737,
+  "precision_atipicos": 0.8811,
+  "recall_atipicos": 1.0,
+  "f1_atipicos": 0.9341,
+  "fp_cuarentena": 0.0
+}
