@@ -599,10 +599,17 @@ def _tratar_atipicos(
         grupos: list[str],
         bandera: str,
         analisis: str,
+        excluidas: pd.Series | None = None,
     ) -> dict[str, Any]:
+        if excluidas is None:
+            excluidas = pd.Series(False, index=df.index)
+        # Los límites se calculan con todas las filas del grupo, igual que en
+        # E2; las filas excluidas solo dejan de marcarse y su variable de
+        # análisis queda igual a la original. Excluirlas también del cálculo
+        # achica la MAD y marca más consumos altos legítimos (probado en E3).
         inferior, superior = _limites_por_grupo(df, columna, grupos)
         serie = df[columna].astype(float)
-        con_limites = inferior.notna()
+        con_limites = inferior.notna() & ~excluidas
         altos = con_limites & (serie > superior)
         bajos = con_limites & (serie < inferior)
         n_altos = int(altos.sum())
@@ -616,6 +623,7 @@ def _tratar_atipicos(
             "n": int(marcados.sum()),
             "n_altos": n_altos,
             "n_bajos": n_bajos,
+            "n_excluidas": int(excluidas.sum()),
             "metodo": (
                 "MAD robusto por grupo (|x - mediana| > 3.5·1.4826·MAD); "
                 "respaldo IQR/1.349 si MAD=0"
@@ -642,9 +650,28 @@ def _tratar_atipicos(
             ["unidad_id", "insumo_id", "turno"],
             "atipico_consumo",
             "consumo_analisis",
+            excluidas=_limitadas_por_stock(df),
         ),
     }
+    detalle["pacientes_atendidos"]["exclusion"] = "ninguna"
+    detalle["consumo"]["exclusion"] = (
+        "filas limitadas por stock (desabasto = 1 o existencia_final = 0): "
+        "el consumo bajo ahí es la falta de insumo, no un error de captura; "
+        "entran al cálculo de límites, pero no se marcan ni se winsorizan"
+    )
     return df, detalle
+
+
+def _limitadas_por_stock(df: pd.DataFrame) -> pd.Series:
+    """Filas cuyo consumo está acotado por la existencia disponible (E3).
+
+    Si el insumo se agotó, el consumo registrado es lo que había, no la
+    demanda. Tratar ese valor bajo como atípico y winsorizarlo hacia arriba
+    borraría la señal de desabasto, que es la variable objetivo.
+    """
+    desabasto = pd.to_numeric(df["desabasto"], errors="coerce") == 1
+    sin_stock = pd.to_numeric(df["existencia_final"], errors="coerce") == 0
+    return desabasto | sin_stock
 
 
 def _minmax(serie: pd.Series) -> pd.Series:
