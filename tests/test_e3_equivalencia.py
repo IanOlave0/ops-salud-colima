@@ -1,10 +1,16 @@
-"""Equivalencia E3: la optimización no cambia ningún byte de las salidas.
+"""Huellas de referencia de las salidas del pipeline (E3).
 
-Las huellas esperadas se calcularon con el código del tag ``e2`` (commit
-``66045c8``) sobre la misma entrada corrupta y determinista. Si una prueba
-falla, la optimización cambió resultados: hay que corregirla, no actualizar la
-huella. Una huella solo se actualiza por un cambio de comportamiento
-intencional y documentado (paso 5 de E3).
+Historial de las huellas:
+
+- Paso 4 (optimización): Plata, reducido, cuarentena y reporte eran idénticos
+  byte a byte al código del tag ``e2`` (commit ``66045c8``). Huellas de
+  entonces: plata ``f987a8c0…``, reducido ``b74650cf…``, reporte ``6e483a0c…``.
+- Paso 5 (reducción de errores): las filas limitadas por stock ya no se marcan
+  como atípicas de consumo ni se winsorizan. Cambian Plata, reducido y reporte;
+  la cuarentena es la misma. Ver ``docs/E3/optimizacion.md``.
+
+Si esta prueba falla sin un cambio de comportamiento intencional y documentado,
+hay que corregir el código, no actualizar la huella.
 """
 
 from __future__ import annotations
@@ -34,10 +40,10 @@ VALORES_RAROS = [
 COLUMNAS_CORRUPTIBLES = [c for c in COLUMNAS_ENTRADA if c != "es_sintetico"]
 
 ESPERADO = {
-    "plata": "f987a8c082c57b7cc14e7a3117e7404fa4d55acc22f1ee4a4b29f2e282d3e9ed",
-    "reducido": "b74650cf9a6a970a2b10c00f59dbebd97fa9480cc3422f4f22350863e7324555",
+    "plata": "4daeecb8467e58a30f1c3aefcb053ad6986ad448dc80866fe97a66016aed0670",
+    "reducido": "30baf83d232baec04dd37225b27dc157ba2ac5787c6ee3515ba07c6e72fdff2f",
     "cuarentena": "e265e0a57a24bb6795320a7b46479d66f52132ea5350bea761f8d18be5a65ead",
-    "reporte": "6e483a0ceab32ebb7f83fba2bd74385655ed53dfd256484cdd2509bc364b5323",
+    "reporte": "e76cc47686fe60413b48741eaf2aff9e777a97c2a66d512b72549b6ba3c5b819",
 }
 
 
@@ -84,7 +90,7 @@ def huellas(ejecutar_fn, destino: Path) -> dict[str, str]:
 
 
 class EquivalenciaE3Test(unittest.TestCase):
-    def test_salidas_identicas_a_e2(self) -> None:
+    def test_salidas_coinciden_con_referencia(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             obtenido = huellas(ejecutar, Path(tmp))
         self.assertEqual(obtenido, ESPERADO)
