@@ -30,7 +30,7 @@ import tempfile
 from collections import Counter
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 import pandas as pd
@@ -135,6 +135,7 @@ NIVEL_STOCK_ETIQUETAS = {
 }
 
 _RE_ENTERO = re.compile(r"^-?\d+$")
+_FILAS_POR_BLOQUE_CSV = 20_000
 
 
 class ErrorEsquema(ValueError):
@@ -172,169 +173,237 @@ def _parse_entero(valor: object) -> tuple[int | None, str | None]:
     return int(texto), None
 
 
+def _parsear_columna(serie: pd.Series) -> tuple[pd.Series, pd.Series]:
+    """Aplica ``_parse_entero`` por valor único y devuelve (valores, errores).
+
+    Los valores son enteros de Python (u ``None``) en una serie ``object``; los
+    errores son ``None``, ``"falta"`` o ``"invalido"``. Resolver cada valor
+    distinto una sola vez conserva exactamente la semántica fila a fila.
+    """
+    cache = {valor: _parse_entero(valor) for valor in serie.unique()}
+    resultados = [cache[v] for v in serie.tolist()]
+    valores = pd.Series([r[0] for r in resultados], index=serie.index, dtype=object)
+    errores = pd.Series([r[1] for r in resultados], index=serie.index, dtype=object)
+    return valores, errores
+
+
+def _fecha_valida(texto: str) -> bool:
+    try:
+        return date.fromisoformat(texto).isoformat() == texto
+    except ValueError:
+        return False
+
+
 def _validar_y_separar(
     df: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
-    """Valida fila a fila y separa válidas de cuarentena.
+    """Valida por columnas y separa válidas de cuarentena.
 
-    Las claves duplicadas se detectan sobre **todas** las filas con los cuatro
-    campos de clave no vacíos, antes de decidir validez. Todas las filas
-    implicadas se rechazan, aunque una fuera válida por lo demás.
+    Las reglas y los textos de ``motivo`` son los mismos que la versión fila a
+    fila de E1/E2; aquí se evalúan como máscaras por columna (E3). Las claves
+    duplicadas se detectan sobre **todas** las filas con los cuatro campos de
+    clave no vacíos, antes de decidir validez. Todas las filas implicadas se
+    rechazan, aunque una fuera válida por lo demás.
 
     Devuelve (válidas, cuarentena, metadatos). Las filas inválidas conservan
     sus valores originales y reciben una columna ``motivo`` no vacía.
     """
-    registros = df.to_dict("records")
-    parsed_rows: list[dict[str, Any] | None] = []
-    motivos: dict[int, list[str]] = {}
+    df = df.reset_index(drop=True)
+    n = len(df)
+    texto = {c: df[c].astype(str).str.strip() for c in COLUMNAS_ENTRADA}
 
-    for i, fila in enumerate(registros):
-        razones: list[str] = []
-        parsed: dict[str, Any] = {}
+    # Cada regla: (máscara, mensaje fijo o función fila -> mensaje). Los
+    # mensajes variables solo se construyen para las filas rechazadas. El orden
+    # de la lista es el orden en que se concatenan los motivos de una fila.
+    reglas: list[tuple[np.ndarray, str | Callable[[int], str]]] = []
 
-        # Texto y claves.
-        for columna in ("unidad_id", "insumo_id", "insumo_nombre"):
-            valor = str(fila[columna]).strip()
-            if valor == "":
-                razones.append(f"falta {columna}")
-            parsed[columna] = valor
+    def regla(
+        mascara: pd.Series | np.ndarray, mensaje: str | Callable[[int], str]
+    ) -> None:
+        reglas.append((np.asarray(mascara, dtype=bool), mensaje))
 
-        turno = str(fila["turno"]).strip()
-        parsed["turno"] = turno
-        if turno not in TURNOS:
-            razones.append(f"turno inválido: {turno or '(vacío)'}")
+    def con_valor(prefijo: str, serie: pd.Series) -> Callable[[int], str]:
+        return lambda i: f"{prefijo}{serie.iat[i]}"
 
-        familia = str(fila["familia"]).strip()
-        parsed["familia"] = familia
-        if familia not in FAMILIAS:
-            razones.append(f"familia inválida: {familia or '(vacío)'}")
+    def con_texto(prefijo: str, serie: pd.Series) -> Callable[[int], str]:
+        return lambda i: f"{prefijo}{serie.iat[i] or '(vacío)'}"
 
-        fecha_texto = str(fila["fecha"]).strip()
-        parsed["fecha"] = fecha_texto
-        try:
-            fecha = date.fromisoformat(fecha_texto)
-            if fecha.isoformat() != fecha_texto:
-                raise ValueError
-        except ValueError:
-            razones.append(f"fecha inválida: {fecha_texto or '(vacío)'}")
+    for columna in ("unidad_id", "insumo_id", "insumo_nombre"):
+        regla(texto[columna] == "", f"falta {columna}")
 
-        # Numéricas obligatorias.
-        for columna in (
-            "existencia_inicial",
-            "entradas",
-            "existencia_final",
-            "desabasto",
-            "pacientes_atendidos",
-        ):
-            valor, error = _parse_entero(fila[columna])
-            if error == "falta":
-                razones.append(f"falta {columna}")
-            elif error == "invalido":
-                razones.append(f"{columna} no es entero")
-            if valor is not None:
-                parsed[columna] = valor
-                if valor < 0:
-                    razones.append(f"{columna} negativo: {valor}")
-
-        es_sintetico, error = _parse_entero(fila["es_sintetico"])
-        if error == "falta":
-            razones.append("falta es_sintetico")
-        elif error == "invalido":
-            razones.append("es_sintetico no es entero")
-        if es_sintetico is not None:
-            parsed["es_sintetico"] = es_sintetico
-            if es_sintetico not in (0, 1):
-                razones.append(f"es_sintetico inválido: {es_sintetico}")
-        if parsed.get("desabasto") not in (None, 0, 1):
-            razones.append(f"desabasto inválido: {parsed['desabasto']}")
-
-        # Imputables: faltantes permitidos, valores inválidos no.
-        consumo, error = _parse_entero(fila["consumo"])
-        if error == "invalido":
-            razones.append("consumo no es entero")
-        elif error is None:
-            parsed["consumo"] = consumo
-            if consumo is not None and consumo < 0:
-                razones.append(f"consumo negativo: {consumo}")
-
-        personal, error = _parse_entero(fila["personal_disponible"])
-        if error == "invalido":
-            razones.append("personal_disponible no es entero")
-        elif error is None:
-            parsed["personal_disponible"] = personal
-            if personal is not None and personal < 0:
-                razones.append(f"personal_disponible negativo: {personal}")
-
-        # Consistencia contable cuando los cuatro componentes están presentes.
-        componentes = (
-            parsed.get("existencia_inicial"),
-            parsed.get("entradas"),
-            parsed.get("existencia_final"),
-            parsed.get("consumo"),
-        )
-        if all(v is not None for v in componentes):
-            inicial, entradas, final, consumo_val = componentes
-            if final != inicial + entradas - consumo_val:
-                razones.append(
-                    "consistencia: existencia_final != "
-                    "existencia_inicial + entradas - consumo"
-                )
-        elif parsed.get("consumo") is None and all(
-            parsed.get(k) is not None
-            for k in ("existencia_inicial", "entradas", "existencia_final")
-        ):
-            derivado = (
-                parsed["existencia_inicial"]
-                + parsed["entradas"]
-                - parsed["existencia_final"]
-            )
-            if derivado < 0:
-                razones.append(
-                    "consistencia: el balance implica consumo negativo "
-                    f"({derivado})"
-                )
-
-        if razones:
-            motivos[i] = razones
-            parsed_rows.append(None)
-        else:
-            parsed_rows.append(parsed)
-
-    # Claves duplicadas: se revisan todas las filas con los cuatro campos de
-    # clave no vacíos, sin importar si la fila es válida por lo demás.
-    claves: dict[tuple[str, str, str, str], list[int]] = {}
-    for i, fila in enumerate(registros):
-        if not all(str(fila[columna]).strip() for columna in CLAVES):
-            continue
-        clave = tuple(str(fila[columna]).strip() for columna in CLAVES)
-        claves.setdefault(clave, []).append(i)  # type: ignore[arg-type]
-    duplicadas = {
-        i for indices in claves.values() if len(indices) > 1 for i in indices
-    }
-    for i in duplicadas:
-        motivos.setdefault(i, []).append(
-            "clave duplicada (unidad_id, fecha, turno, insumo_id)"
-        )
-
-    # Reconstruir válidas sin duplicadas y cuarentena con motivo.
-    validos_finales: list[dict[str, Any]] = []
-    for i, fila in enumerate(parsed_rows):
-        if fila is not None and i not in motivos:
-            validos_finales.append(fila)
-
-    filas_cuarentena: list[dict[str, Any]] = []
-    for i, fila in enumerate(registros):
-        if i in motivos:
-            salida = dict(fila)
-            salida["motivo"] = "; ".join(motivos[i])
-            filas_cuarentena.append(salida)
-
-    plata = pd.DataFrame(validos_finales, columns=COLUMNAS_ENTRADA)
-    cuarentena = pd.DataFrame(
-        filas_cuarentena, columns=COLUMNAS_ENTRADA + ["motivo"]
+    turno = texto["turno"]
+    regla(
+        ~turno.isin(TURNOS),
+        con_texto("turno inválido: ", turno),
     )
+    familia = texto["familia"]
+    regla(
+        ~familia.isin(FAMILIAS),
+        con_texto("familia inválida: ", familia),
+    )
+    fecha = texto["fecha"]
+    fechas_ok = {v: _fecha_valida(v) for v in fecha.unique()}
+    regla(
+        ~fecha.map(fechas_ok).astype(bool),
+        con_texto("fecha inválida: ", fecha),
+    )
+
+    valores: dict[str, pd.Series] = {}
+    errores: dict[str, pd.Series] = {}
+    for columna in COLUMNAS_NUMERICAS:
+        valores[columna], errores[columna] = _parsear_columna(texto[columna])
+
+    def presente(columna: str) -> pd.Series:
+        return errores[columna].isna()
+
+    def negativo(columna: str) -> pd.Series:
+        return presente(columna) & valores[columna].map(
+            lambda v: v is not None and v < 0
+        ).astype(bool)
+
+    for columna in (
+        "existencia_inicial",
+        "entradas",
+        "existencia_final",
+        "desabasto",
+        "pacientes_atendidos",
+    ):
+        regla(errores[columna] == "falta", f"falta {columna}")
+        regla(errores[columna] == "invalido", f"{columna} no es entero")
+        regla(
+            negativo(columna),
+            con_valor(f"{columna} negativo: ", valores[columna]),
+        )
+
+    regla(errores["es_sintetico"] == "falta", "falta es_sintetico")
+    regla(errores["es_sintetico"] == "invalido", "es_sintetico no es entero")
+    regla(
+        presente("es_sintetico")
+        & ~valores["es_sintetico"].map(lambda v: v in (0, 1)).astype(bool),
+        con_valor("es_sintetico inválido: ", valores["es_sintetico"]),
+    )
+    regla(
+        presente("desabasto")
+        & ~valores["desabasto"].map(lambda v: v in (0, 1)).astype(bool),
+        con_valor("desabasto inválido: ", valores["desabasto"]),
+    )
+
+    # Imputables: faltantes permitidos, valores inválidos no.
+    for columna in ("consumo", "personal_disponible"):
+        regla(errores[columna] == "invalido", f"{columna} no es entero")
+        regla(
+            negativo(columna),
+            con_valor(f"{columna} negativo: ", valores[columna]),
+        )
+
+    # Consistencia contable. Ruta rápida en int64 cuando no hay riesgo de
+    # desborde; si algún valor es enorme se usa aritmética de enteros de Python.
+    componentes = ("existencia_inicial", "entradas", "existencia_final")
+    tres = (
+        presente(componentes[0])
+        & presente(componentes[1])
+        & presente(componentes[2])
+    ).to_numpy()
+    con_consumo = presente("consumo").to_numpy()
+    inconsistente = np.zeros(n, dtype=bool)
+    derivado_negativo = np.zeros(n, dtype=bool)
+    derivado = pd.Series(None, index=df.index, dtype=object)
+    filas_tres = np.flatnonzero(tres)
+    if len(filas_tres):
+        columnas_balance = list(componentes) + ["consumo"]
+        crudos = {
+            c: valores[c].iloc[filas_tres].to_numpy(dtype=object)
+            for c in columnas_balance
+        }
+        limite = 2**61
+        seguro = all(
+            all(v is None or -limite < v < limite for v in crudos[c])
+            for c in columnas_balance
+        )
+        con = con_consumo[filas_tres]
+        if seguro:
+            ini, ent, fin = (
+                np.array(crudos[c], dtype=np.int64) for c in componentes
+            )
+            balance = ini + ent - fin
+            consumo_arr = np.array(
+                [0 if v is None else v for v in crudos["consumo"]],
+                dtype=np.int64,
+            )
+            inconsistente[filas_tres] = con & (balance != consumo_arr)
+            negativos = ~con & (balance < 0)
+            derivado_negativo[filas_tres] = negativos
+            for j in np.flatnonzero(negativos):
+                derivado.iat[filas_tres[j]] = int(balance[j])
+        else:
+            for j, i in enumerate(filas_tres):
+                balance_py = (
+                    crudos["existencia_inicial"][j]
+                    + crudos["entradas"][j]
+                    - crudos["existencia_final"][j]
+                )
+                if con[j]:
+                    inconsistente[i] = balance_py != crudos["consumo"][j]
+                elif balance_py < 0:
+                    derivado_negativo[i] = True
+                    derivado.iat[i] = balance_py
+    regla(
+        inconsistente,
+        "consistencia: existencia_final != existencia_inicial + entradas - consumo",
+    )
+    regla(
+        derivado_negativo,
+        lambda i: (
+            "consistencia: el balance implica consumo negativo "
+            f"({derivado.iat[i]})"
+        ),
+    )
+    # Claves duplicadas sobre todas las filas con los cuatro campos no vacíos.
+    claves_completas = np.logical_and.reduce(
+        [(texto[c] != "").to_numpy() for c in CLAVES]
+    )
+    claves = pd.DataFrame({c: texto[c] for c in CLAVES})
+    duplicada = claves_completas & claves.duplicated(keep=False).to_numpy()
+    reglas.append(
+        (duplicada, "clave duplicada (unidad_id, fecha, turno, insumo_id)")
+    )
+
+    # Motivos solo para las filas rechazadas, en el orden de las reglas.
+    motivos: dict[int, list[str]] = {}
+    for mascara, mensaje in reglas:
+        for i in np.flatnonzero(mascara):
+            texto_motivo = mensaje if isinstance(mensaje, str) else mensaje(int(i))
+            motivos.setdefault(int(i), []).append(texto_motivo)
+
+    rechazadas = np.zeros(n, dtype=bool)
+    if motivos:
+        rechazadas[list(motivos)] = True
+    validas_idx = np.flatnonzero(~rechazadas)
+
+    if len(validas_idx):
+        datos: dict[str, list[Any]] = {}
+        for columna in COLUMNAS_ENTRADA:
+            if columna in valores:
+                # Un faltante imputable queda como NaN, igual que una clave
+                # ausente al construir el DataFrame desde registros.
+                datos[columna] = [
+                    np.nan if v is None else v
+                    for v in valores[columna].iloc[validas_idx].tolist()
+                ]
+            else:
+                datos[columna] = texto[columna].iloc[validas_idx].tolist()
+        plata = pd.DataFrame(datos, columns=COLUMNAS_ENTRADA)
+    else:
+        plata = pd.DataFrame([], columns=COLUMNAS_ENTRADA)
+
+    orden = sorted(motivos)
+    if orden:
+        cuarentena = df.iloc[orden][COLUMNAS_ENTRADA].reset_index(drop=True)
+        cuarentena["motivo"] = ["; ".join(motivos[i]) for i in orden]
+    else:
+        cuarentena = pd.DataFrame([], columns=COLUMNAS_ENTRADA + ["motivo"])
     meta = {
-        "n_entrada": len(registros),
+        "n_entrada": n,
         "n_validas": len(plata),
         "n_cuarentena": len(cuarentena),
         "motivos": motivos,
@@ -479,6 +548,42 @@ def _limites_robustos(serie: pd.Series) -> tuple[float, float] | None:
     return max(0.0, mediana - UMBRAL_MAD * escala), mediana + UMBRAL_MAD * escala
 
 
+def _limites_por_grupo(
+    df: pd.DataFrame, columna: str, grupos: list[str]
+) -> tuple[pd.Series, pd.Series]:
+    """Límites robustos de ``_limites_robustos`` calculados por grupo y fila.
+
+    La mediana y la MAD salen de ``groupby().transform``; los grupos con MAD=0
+    (pocos) usan ``_limites_robustos`` tal cual para el respaldo IQR. Devuelve
+    (inferior, superior) alineados con ``df``; NaN donde no hay límites.
+    """
+    valores = df[columna].astype(float)
+    agrupado = valores.groupby([df[g] for g in grupos], sort=True)
+    mediana = agrupado.transform("median")
+    mad = (valores - mediana).abs().groupby(
+        [df[g] for g in grupos], sort=True
+    ).transform("median")
+
+    escala = FACTOR_MAD * mad
+    inferior_crudo = mediana - UMBRAL_MAD * escala
+    # Igual que max(0.0, x): devuelve 0.0 salvo que x > 0.0.
+    inferior = pd.Series(
+        np.where(inferior_crudo > 0.0, inferior_crudo, 0.0), index=df.index
+    )
+    superior = mediana + UMBRAL_MAD * escala
+    inferior = inferior.where(mad > 0)
+    superior = superior.where(mad > 0)
+
+    sin_mad = ~(mad > 0)
+    if sin_mad.any():
+        for _, indices in df[sin_mad].groupby(grupos, sort=True).groups.items():
+            limites = _limites_robustos(df.loc[indices, columna].astype(float))
+            if limites is not None:
+                inferior.loc[indices] = limites[0]
+                superior.loc[indices] = limites[1]
+    return inferior, superior
+
+
 def _tratar_atipicos(
     df: pd.DataFrame,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
@@ -495,21 +600,17 @@ def _tratar_atipicos(
         bandera: str,
         analisis: str,
     ) -> dict[str, Any]:
-        marcados = pd.Series(False, index=df.index)
-        n_altos = 0
-        n_bajos = 0
-        for _, indices in df.groupby(grupos, sort=True).groups.items():
-            serie = df.loc[indices, columna].astype(float)
-            limites = _limites_robustos(serie)
-            if limites is None:
-                continue
-            inferior, superior = limites
-            altos = serie > superior
-            bajos = serie < inferior
-            n_altos += int(altos.sum())
-            n_bajos += int(bajos.sum())
-            marcados.loc[indices] = altos | bajos
-            df.loc[indices, analisis] = serie.clip(inferior, superior)
+        inferior, superior = _limites_por_grupo(df, columna, grupos)
+        serie = df[columna].astype(float)
+        con_limites = inferior.notna()
+        altos = con_limites & (serie > superior)
+        bajos = con_limites & (serie < inferior)
+        n_altos = int(altos.sum())
+        n_bajos = int(bajos.sum())
+        marcados = altos | bajos
+        df.loc[con_limites, analisis] = serie[con_limites].clip(
+            inferior[con_limites], superior[con_limites]
+        )
         df[bandera] = marcados.astype(int)
         return {
             "n": int(marcados.sum()),
@@ -1296,15 +1397,51 @@ def _preparar_csv_temporal(
     df: pd.DataFrame, ruta: Path, columnas: list[str] | None = None
 ) -> Path:
     temporal = _temporal_en_destino(ruta)
-    df.to_csv(
-        temporal,
-        index=False,
-        columns=columnas,
-        encoding="utf-8",
-        lineterminator="\n",
-        float_format="%.6f",
-    )
+    # Se escribe por bloques de filas para que el texto formateado no ocupe
+    # memoria de toda la tabla a la vez; los bytes son los mismos que en una
+    # sola llamada a ``to_csv``.
+    with open(temporal, "w", encoding="utf-8", newline="") as archivo:
+        if df.empty:
+            df.to_csv(
+                archivo,
+                index=False,
+                columns=columnas,
+                lineterminator="\n",
+                float_format="%.6f",
+            )
+        for inicio in range(0, len(df), _FILAS_POR_BLOQUE_CSV):
+            bloque = df.iloc[inicio : inicio + _FILAS_POR_BLOQUE_CSV]
+            _formatear_flotantes(bloque, columnas).to_csv(
+                archivo,
+                index=False,
+                header=inicio == 0,
+                columns=columnas,
+                lineterminator="\n",
+                float_format="%.6f",
+            )
     return temporal
+
+
+def _formatear_flotantes(
+    df: pd.DataFrame, columnas: list[str] | None = None
+) -> pd.DataFrame:
+    """Convierte columnas float a texto ``%.6f`` (NaN -> vacío) antes de escribir.
+
+    Produce los mismos bytes que ``to_csv(float_format="%.6f")``, pero el
+    formateo con una comprensión de listas es varias veces más rápido que el
+    formateador de pandas en tablas grandes (E3).
+    """
+    seleccion = df if columnas is None else df[columnas]
+    flotantes = [c for c in seleccion.columns if seleccion[c].dtype.kind == "f"]
+    if not flotantes:
+        return seleccion
+    salida = seleccion.copy()
+    for columna in flotantes:
+        salida[columna] = [
+            "" if valor != valor else "%.6f" % valor
+            for valor in seleccion[columna].tolist()
+        ]
+    return salida
 
 
 def _preparar_json_temporal(datos: dict[str, Any], ruta: Path) -> Path:
