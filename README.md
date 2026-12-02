@@ -131,6 +131,20 @@ with INEGI attribution. See `docs/E2/ENTREGA.md`, `docs/E2/fuentes-denue.md`,
 
 **Important:** the pharmacy count describes registered supply, not inventory or stockout risk.
 
+### E3 multivariate map — PCA + MANOVA
+
+```bash
+pip install -r requirements-e3.txt
+python src/e3/multivariado.py
+```
+
+Aggregates the synthetic Plata inventory to item × unit × shift × ISO week (480 rows, 7 variables),
+checks multivariate normality (Mardia, Mahalanobis Q-Q) and Box's M, runs a standardized PCA, a
+MANOVA (Pillai and Wilks, week as block) confirmed by a stratified PERMANOVA, an LDA by shift and
+k-means profiles on PC1–PC2. Outputs: `datos_oro/e3/` (regenerable, read by the dashboard) and
+`docs/E3/figuras/`. Walkthrough: `laboratorio/e3_multivariado.ipynb`; method and results:
+`docs/E3/multivariado.md`. Results come from synthetic data and validate the method only.
+
 ## Automation
 
 `.github/workflows/bronce.yml` runs daily at 13:00 UTC (07:00 America/Mexico_City), validates
