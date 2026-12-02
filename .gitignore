@@ -37,3 +37,5 @@ datos_privados/
 *.token
 # Contactos y cartas de autorización (datos personales)
 contactos_info/
+
+CLAUDE.md
