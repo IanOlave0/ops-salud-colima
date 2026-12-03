@@ -198,3 +198,42 @@ Todo el código de limpieza está en el repositorio, bajo licencia MIT.
   publicarán** en este dataset. Como mucho, y sólo con autorización expresa, se
   publicarían agregados sin el nombre de la unidad, en una versión separada y
   documentada.
+
+## 8. Limitaciones, ética y datos personales (PII)
+
+Esta sección reúne en un solo lugar lo que las secciones anteriores dicen sobre
+privacidad, ética y límites.
+
+**Datos personales (PII).**
+- Ninguna columna identifica a personas: no hay nombres, números de seguridad
+  social, CURP, expedientes, diagnósticos, recetas ni datos de contacto.
+- `pacientes_atendidos` y `personal_disponible` son totales por turno, sin
+  individuos.
+- Las unidades `U01` y `U02` son ficticias.
+- Del DENUE sólo se publican conteos por municipio, nunca establecimientos
+  individuales, direcciones ni teléfonos.
+- `src/e3/publicar_dataset.py` se niega a publicar filas con `es_sintetico ≠ 1`,
+  inventarios con filas en cuarentena o columnas no revisadas.
+- Plata y Oro, donde caerían los derivados de datos reales, están excluidos de
+  Git.
+
+**Ética.**
+- Sólo se usan fuentes públicas y un generador sintético. Los términos de cada
+  fuente se respetan y se citan (sección 6 y `dataset/LICENSE.md`).
+- Ninguna institución (INEGI, Secretaría de Salud, Open-Meteo, IMSS) avala el
+  proyecto, y los análisis no representan su postura.
+- Los registros reales de unidades de salud están en trámite de autorización.
+  Si llegan, se procesan sólo localmente y no entran a este dataset
+  (`docs/etica-datos.md`, `docs/E0/analisis-etico.md`).
+
+**Limitaciones.**
+- **Objetivo sintético y circular:** `desabasto` sale de una regla del
+  generador; un modelo entrenado aquí aprende esa regla.
+- **Errores de detección restantes:** quedan unos 32 falsos positivos de
+  `atipico_consumo` por semilla (consumos altos legítimos), y la precisión de
+  `atipico_pacientes` es 0.82 en validación (`docs/E3/optimizacion.md` §7).
+- **Serie semanal incompleta:** falta la semana 35.
+- **Farmacias:** el DENUE mide oferta registrada, no inventario ni capacidad de
+  abasto.
+- **Mediciones de rendimiento:** se tomaron en una sola máquina; los tiempos
+  absolutos cambian en otro equipo.
