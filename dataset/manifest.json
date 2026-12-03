@@ -1,0 +1,41 @@
+{
+  "dataset": "Observatorio de presión operativa en salud de primer nivel, Colima",
+  "version": "e3",
+  "licencia": "ver LICENSE.md (CC BY 4.0 para lo propio; terceros con sus términos)",
+  "archivos": {
+    "inventario_turno_sintetico.csv": {
+      "sha256": "a0f8a77195cbd7bd3324deeac35bfd346e15a39526479108c69637f0ce3b60fb",
+      "filas": 3600,
+      "columnas": 28
+    },
+    "colima_semanal.csv": {
+      "sha256": "c5a06a621d783c89270f340756db99394f007242e761ffaa9e834403c35eabcb",
+      "filas": 45,
+      "columnas": 41
+    },
+    "farmacias_municipio.csv": {
+      "sha256": "b8d9cc5297166fdc770a1a487f13c48c1b7c6922b4e9ed6d6be3c378eb8c80e8",
+      "filas": 10,
+      "columnas": 18
+    }
+  },
+  "entradas_bronce_sha256": {
+    "datos_crudos/inventario_turno_sintetico.csv": "42a410e47814903be196e7f1f2a658cb6fee7bb0b0e60b9010a18cbc85751aac",
+    "datos_crudos/_reporte_sintetico.json": "52ea26db1361d801cc6e2b6913d80aefea092035f7add724ff16dd87c8e1a4e1",
+    "datos_crudos/dengue_estados_semanal.csv": "3c69824175fa18d0f84cf419949b65a12fb7161ae14b352de6e6897015b37805",
+    "datos_crudos/clima_ciudades_semanal.csv": "7b640734f06b4da6ff66c7d704b4fe627c4d3ddfa7c9096c824f0972e3066b6c",
+    "datos_crudos/e2/denue_cuantificar_zona.csv": "e3216bdf3ae50b40503bf2c32c89e858fcd6e9dca4f0d7acb79478c0ce8978ed",
+    "datos_crudos/e2/denue_snapshot.json": "9461fc3b00661099fcc810e960188639a9d8df0b58f5d692a02389aec6b9ed4e",
+    "datos_crudos/e2/marco_geoestadistico_zonas.geojson": "6482d345e16ecd9f993043e462d0a3d82226d87b6274a90ecb53061893a3e881",
+    "datos_crudos/e2/marco_snapshot.json": "e029615a0f70771bc6f7d6f61a1fd89aaf40dd5ec5d8835345d1133444fa97e8"
+  },
+  "codigo_sha256": {
+    "src/preprocesar_inventario.py": "b3cb0e21853a2b7d8a2da39626896014a50700f2816c997778f855022468c0df",
+    "src/integrar_publicos.py": "00c6ae99d0d74406e0f77a00e6f636826c5293b1df505f5cab3b80fe4072e611",
+    "src/e2/integrar_geoespacial.py": "968e5a01cbbc41f2881f3fca37ea87d9780fc84959d213056a2ef0180d76e151",
+    "src/e2/ejecutar_e2.py": "8f3085e54c28baee39ad64b228ccbab6a20a0910a417005cbcc7bd0504a82b4c",
+    "src/e3/publicar_dataset.py": "df0191c66f36378be7a9c819b87ca7ca42bdd2cc525657837774aca0894f0028"
+  },
+  "regenerar": "python src/e3/publicar_dataset.py",
+  "verificar": "python src/e3/publicar_dataset.py --verificar"
+}
