@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa multivariado (E3) · ops-salud-colima</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script>
+    // Aplica el tema guardado antes de pintar, para evitar parpadeo.
+    (function () {
+      var t = new URLSearchParams(location.search).get("tema") || localStorage.getItem("tema");
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+      document.documentElement.dataset.tema = t;
+    })();
+  </script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="barra">
+    <div>
+      <p class="sobretitulo">Observatorio ops-salud-colima · Entrega E3</p>
+      <h1>Mapa multivariado</h1>
+      <p class="subtitulo">¿El riesgo de desabasto se comporta distinto entre familias de insumo, turnos y unidades?</p>
+    </div>
+    <button id="btn-tema" class="boton-sec" type="button" aria-label="Cambiar entre modo claro y oscuro">Modo oscuro</button>
+  </header>
+
+  <main>
+    <div id="error" class="aviso aviso-error" hidden></div>
+
+    <section id="aviso-sintetico" class="aviso" hidden aria-label="Aviso de datos sintéticos">
+      <span class="aviso-icono" aria-hidden="true">ⓘ</span>
+      <p><strong>Datos sintéticos.</strong> Este análisis usa un inventario simulado con el mismo esquema que los
+        registros de la clínica. Sirve para validar el método; no describe todavía una clínica real.</p>
+    </section>
+
+    <section aria-labelledby="t-hallazgos">
+      <h2 id="t-hallazgos">Hallazgos</h2>
+      <div id="tarjetas" class="tarjetas"></div>
+    </section>
+
+    <section aria-labelledby="t-mapa">
+      <h2 id="t-mapa">El mapa de perfiles</h2>
+      <div class="filtros" role="group" aria-label="Filtros del mapa">
+        <label>Unidad
+          <select id="f-unidad"></select>
+        </label>
+        <label>Familia
+          <select id="f-familia"></select>
+        </label>
+        <label>Perfil
+          <select id="f-perfil"></select>
+        </label>
+        <span id="conteo" class="conteo" aria-live="polite"></span>
+      </div>
+      <div class="pestanas" role="tablist" aria-label="Vista del mapa">
+        <button role="tab" id="tab-mapa" aria-selected="true" type="button">Mapa</button>
+        <button role="tab" id="tab-biplot" aria-selected="false" type="button">Biplot (qué variable empuja cada eje)</button>
+      </div>
+      <div id="grafica" class="grafica" role="img" aria-label="Diagrama de dispersión de los puntos sobre los dos primeros componentes"></div>
+      <p id="lectura-mapa" class="lectura"></p>
+      <p id="lectura-biplot" class="nota" hidden>Cada flecha es una variable original. Apunta hacia donde esa
+        variable crece; mientras más larga, más se parece al eje. Flechas en la misma dirección son variables que suben juntas.</p>
+      <div class="acciones">
+        <button id="btn-tabla" class="boton-sec" type="button" aria-expanded="false" aria-controls="tabla-datos">Ver datos</button>
+        <button id="btn-csv" class="boton-sec" type="button">Descargar CSV filtrado</button>
+      </div>
+      <div id="tabla-datos" class="tabla-scroll" hidden></div>
+    </section>
+
+    <section aria-labelledby="t-ejes">
+      <h2 id="t-ejes">Cómo leer los ejes</h2>
+      <div id="tabla-ejes" class="tabla-ancha"></div>
+    </section>
+
+    <section aria-labelledby="t-perfiles">
+      <h2 id="t-perfiles">Perfiles</h2>
+      <div id="tabla-perfiles" class="tabla-ancha"></div>
+      <p class="nota">Las columnas de turno cuentan cuántos puntos de cada perfil caen en cada turno.</p>
+    </section>
+
+    <section>
+      <details id="evidencia">
+        <summary><h2>¿Cómo sabemos que es cierto?</h2></summary>
+        <div class="evidencia-cuerpo">
+          <h3>MANOVA (efecto conjunto sobre las siete variables)</h3>
+          <div id="tabla-manova" class="tabla-ancha"></div>
+          <h3>PERMANOVA (confirmación sin supuesto de normalidad)</h3>
+          <div id="tabla-permanova" class="tabla-ancha"></div>
+          <p id="nota-supuestos"></p>
+          <div class="miniaturas">
+            <figure>
+              <a href="../docs/E3/figuras/scree.png" target="_blank" rel="noopener"><img src="../docs/E3/figuras/scree.png" alt="Gráfica de sedimentación: varianza explicada por cada componente"></a>
+              <figcaption>Varianza por componente (scree)</figcaption>
+            </figure>
+            <figure>
+              <a href="../docs/E3/figuras/qq_mahalanobis.png" target="_blank" rel="noopener"><img src="../docs/E3/figuras/qq_mahalanobis.png" alt="Gráfica Q-Q de distancias de Mahalanobis contra chi cuadrada"></a>
+              <figcaption>Q-Q de distancias de Mahalanobis</figcaption>
+            </figure>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <p id="advertencia-final" class="nota final"></p>
+  </main>
+
+  <footer id="pie" class="pie"></footer>
+</body>
+</html>

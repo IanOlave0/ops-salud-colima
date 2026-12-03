@@ -35,6 +35,7 @@ E0:
 | `dataset/` | Tablas limpias, `README.md` (diccionario), `LICENSE.md`, `manifest.json` |
 | `docs/E3/datasheet.md` | Ficha del dataset (Gebru et al., 7 secciones) |
 | `docs/E3/multivariado.md`, `docs/E3/figuras/` | Método, supuestos, resultados y figuras del análisis multivariado |
+| `tablero/` | Sección "Mapa multivariado" del tablero: página estática que sólo lee las salidas de `multivariado.py` (captura en `docs/E3/figuras/tablero_e3.png`) |
 | `tests/test_e3_*.py` | 36 pruebas nuevas: equivalencia, regla de consumo, métricas, dataset, multivariado |
 
 ## 3. Resultados
@@ -87,6 +88,12 @@ términos de su fuente (Open-Meteo, DGE, INEGI).
    de un insumo en una unidad. Para anticiparlas conviene vigilar la cobertura
    del insumo, no el turno.
 
+El tablero muestra estos resultados con un mapa interactivo PC1–PC2, el
+biplot, los perfiles y las pruebas. No recalcula nada y no tiene cifras
+escritas a mano: todo sale de `datos_oro/e3/`.
+
+![Sección "Mapa multivariado" del tablero](figuras/tablero_e3.png)
+
 ## 4. Ejecución
 
 ```bash
@@ -110,6 +117,9 @@ python src/e3/publicar_dataset.py --verificar
 python src/generar_sintetico.py --seed 42
 python src/preprocesar_inventario.py --input datos_crudos/inventario_turno_sintetico.csv
 python src/e3/multivariado.py
+
+# Tablero (regenera las salidas de E3 si faltan y abre http://localhost:8000/tablero/)
+python tablero/servir.py
 ```
 
 ## 5. Decisiones de calidad
@@ -168,7 +178,7 @@ proyecto. Si llega, se procesará localmente y no se publicará en `dataset/`.
 
 | Integrante | Aporte |
 |---|---|
-| Ian Olave | Benchmark y optimización (PR #1); documentación y medición final (PR #3); regla de atípicos de consumo (PR #4); análisis multivariado (PR #5); métricas de error regeneradas, sección 7, dataset publicado, corrección del datasheet, ficha y relatoría |
+| Ian Olave | Benchmark y optimización (PR #1); documentación y medición final (PR #3); regla de atípicos de consumo (PR #4); análisis multivariado (PR #5); tablero del mapa multivariado; métricas de error regeneradas, sección 7, dataset publicado, corrección del datasheet, ficha y relatoría |
 | Carlos Ramirez | Evaluador de errores y sus pruebas; primera versión del datasheet (PR #2); revisión de los PR |
 
 ## 10. Uso de herramientas de IA
@@ -186,6 +196,7 @@ versionados en el repositorio.
 - [x] Dataset publicado con licencia, diccionario y manifiesto.
 - [x] Datasheet.
 - [x] Análisis multivariado.
+- [x] Tablero con el mapa multivariado.
 - [x] Ficha de entrega y relatoría.
 - [x] Pruebas y CI en verde.
 - [ ] Bitácoras PSP actualizadas (`calidad/`).
