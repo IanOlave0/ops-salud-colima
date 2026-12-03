@@ -2,14 +2,14 @@
 
 **Componente:** `src/preprocesar_inventario.py` (limpieza Bronce → Plata del inventario por turno).
 **Antes:** código del tag `e2` (commit `66045c8`).
-**Después:** código de E3 (PR #1, commit `20158bb`).
+**Después:** código de E3. Rendimiento: PR #1 (commit `20158bb`). Reducción de
+errores: PR #4.
 
 ## 1. Objetivo
 
 Reducir el tiempo de ejecución y la memoria del pipeline de limpieza sin cambiar
-ningún resultado, y medirlo de forma reproducible. La reducción de errores se
-documenta en la sección 7, cuando esté lista la métrica contra la verdad del
-generador.
+ningún resultado (secciones 2 a 6), y después reducir un error de detección
+medido contra la verdad del generador (sección 7). Todo de forma reproducible.
 
 ## 2. Método
 
@@ -126,9 +126,79 @@ por versión.
 
 ## 7. Reducción de errores
 
-*Pendiente: se completa con `src/e3/evaluar_errores.py` (PR #2), que compara
-Plata contra la verdad del generador con las semillas 42 (desarrollo) y 43 a 47
-(validación).*
+### Métrica
+
+`src/e3/evaluar_errores.py` genera el sintético con `generar_con_verdad`, que
+guarda los valores antes de inyectar defectos. Luego corre el pipeline de cada
+versión (`--src`) y compara Plata contra esa verdad. Se usan las semillas 42
+(desarrollo) y 43 a 47 (validación), con 2 unidades × 120 días, el mismo tamaño
+del dataset publicado.
+
+- **Imputación:** MAE y RMSE de `consumo` y `personal_disponible` en las filas
+  imputadas.
+- **Atípicos de pacientes:** precisión, recall y F1, con la verdad exacta
+  (valor de entrada distinto del valor verdadero).
+- **Atípicos de consumo:** el generador no inyecta ninguno, así que toda marca
+  de `atipico_consumo` es un falso positivo.
+- **Cuarentena:** filas válidas rechazadas.
+
+### Error encontrado
+
+Al revisar los falsos positivos de consumo aparecieron dos grupos:
+
+- **Consumos bajos en filas con desabasto.** Si el insumo se agota, el consumo
+  registrado es lo que había (a menudo 0), no la demanda. El pipeline los
+  marcaba como atípicos y los winsorizaba hacia arriba en `consumo_analisis` (de
+  0 a ~1.8), lo que **borraba la señal de desabasto**, que es la variable
+  objetivo. En las 6 semillas fueron 42 filas.
+- **Consumos altos legítimos**, por la variación natural de la demanda. No se
+  tocaron, porque distinguirlos requeriría ajustar el umbral al generador.
+
+### Cambio (PR #4)
+
+Las filas limitadas por stock (`desabasto = 1` o `existencia_final = 0`) ya no se
+marcan ni se winsorizan; `consumo_analisis` conserva el valor real. Los límites
+se siguen calculando con todas las filas.
+
+También se probó excluirlas del cálculo de los límites, pero la MAD se achicaba
+y aparecían más falsos positivos altos (en la semilla 45 subían de 32 a 52). Esa
+variante se descartó.
+
+### Resultados
+
+| Métrica | e2 dev (42) | E3 dev (42) | e2 val (43–47) | E3 val (43–47) |
+|---|---|---|---|---|
+| Falsos positivos `atipico_consumo` | 34 | 30 (−11.8 %) | 39.8 por semilla | 32.2 por semilla (−19.1 %) |
+| Tasa de falsos positivos de consumo | 0.94 % | 0.83 % | 1.11 % | 0.89 % |
+| Filas con desabasto alteradas en `consumo_analisis` | 4 | 0 | 38 en total | 0 |
+| MAE / RMSE imputación de consumo | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| MAE / RMSE imputación de personal | 0.021 / 0.204 | igual | 0.050 / 0.309 | igual |
+| F1 atípicos de pacientes | 0.878 | igual | 0.894 | igual |
+| Falsos positivos de cuarentena | 0 | 0 | 0 | 0 |
+
+El cambio sólo afecta a los falsos positivos de consumo; el resto de las métricas
+queda idéntico. Resultados por semilla en `docs/E3/errores/e2.json` y
+`docs/E3/errores/e3.json`.
+
+**Sensibilidad:** con 30 días por semilla hay pocos desabastos y el efecto es
+menor (validación: 13.8 → 12.6 falsos positivos por semilla, −8.7 %).
+
+**Reproducir:**
+
+```bash
+python src/e3/evaluar_errores.py --src /tmp/wt-e2/src --version e2 --dias 120
+python src/e3/evaluar_errores.py --src src --version e3 --dias 120
+```
+
+### Lo que sigue sin resolverse
+
+- **Consumos altos legítimos:** quedan unos 32 falsos positivos por semilla.
+- **Precisión de atípicos de pacientes (0.82 en validación):** se marcan picos
+  naturales, como los días de quincena con +15 % de pacientes.
+
+Corregir cualquiera de los dos requiere más información que el umbral MAD. Con
+datos reales, conviene revisar estos casos con el personal de la unidad antes de
+cambiar la regla.
 
 ## 8. Limitaciones
 
