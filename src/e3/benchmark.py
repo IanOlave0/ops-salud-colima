@@ -65,7 +65,14 @@ import cProfile, hashlib, io, json, pstats, resource, sys, time
 from pathlib import Path
 
 src, entrada, destino, perfilar = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4] == "1"
+# Configuración opcional del intérprete (experimento factorial de E2):
+# {"copy_on_write": bool, "gc_desactivado": bool}. Sin ella no cambia nada.
+config = json.loads(sys.argv[5]) if len(sys.argv) > 5 else {}
 sys.path.insert(0, src)
+import gc
+import pandas as pd
+if config.get("copy_on_write"):
+    pd.set_option("mode.copy_on_write", True)
 import preprocesar_inventario as m
 
 destino = Path(destino)
@@ -89,6 +96,9 @@ def memoria_kb(campo):
 rss_import_kb = memoria_kb("VmHWM")
 
 perfil = cProfile.Profile() if perfilar else None
+if config.get("gc_desactivado"):
+    gc.collect()
+    gc.disable()
 t0 = time.perf_counter()
 if perfil:
     perfil.enable()
@@ -96,6 +106,7 @@ m.ejecutar(entrada=Path(entrada), **rutas)
 if perfil:
     perfil.disable()
 segundos = time.perf_counter() - t0
+gc.enable()
 rss_pico_kb = memoria_kb("VmHWM")
 
 def sha(ruta):
@@ -134,10 +145,15 @@ def preparar_entrada(directorio: Path, unidades: int, dias: int) -> Path:
     return entrada
 
 
-def correr(src: Path, entrada: Path, destino: Path, perfilar: bool = False) -> dict[str, Any]:
+def correr(src: Path, entrada: Path, destino: Path, perfilar: bool = False,
+           config: dict[str, bool] | None = None) -> dict[str, Any]:
     destino.mkdir(parents=True, exist_ok=True)
+    argumentos = [sys.executable, "-I", "-c", HIJO, str(src), str(entrada), str(destino),
+                  "1" if perfilar else "0"]
+    if config:
+        argumentos.append(json.dumps(config))
     proceso = subprocess.run(
-        [sys.executable, "-I", "-c", HIJO, str(src), str(entrada), str(destino), "1" if perfilar else "0"],
+        argumentos,
         capture_output=True,
         text=True,
         check=False,
