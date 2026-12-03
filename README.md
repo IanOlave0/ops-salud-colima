@@ -40,6 +40,7 @@ src/e2/             Descarga DENUE/Marco e integración geoespacial
 tests/              Pruebas offline (unittest)
 datos_crudos/       Capa Bronce (CSV con url y timestamp de origen)
 datos_plata/, datos_oro/, cuarentena/   Salidas regenerables (no versionadas)
+dataset/            Dataset limpio publicable (sintético + público), licencia y manifiesto
 calidad/            Registros PSP: tiempo y defectos por integrante
 .github/workflows/  Captura diaria de Bronce y pruebas en cada push/PR
 ```
@@ -145,6 +146,23 @@ k-means profiles on PC1–PC2. Outputs: `datos_oro/e3/` (regenerable, read by th
 `docs/E3/figuras/`. Walkthrough: `laboratorio/e3_multivariado.ipynb`; method and results:
 `docs/E3/multivariado.md`. Results come from synthetic data and validate the method only.
 
+## Published dataset / Dataset publicado (E3)
+
+Plata and Oro stay out of Git so real clinic data can never be committed. The
+clean dataset that **can** be shared (synthetic inventory plus public weekly
+dengue/weather series and pharmacy counts by municipality) is published in
+[`dataset/`](dataset/README.md), with a data dictionary, licence and SHA-256
+manifest:
+
+```bash
+python src/e3/publicar_dataset.py              # regenerate dataset/
+python src/e3/publicar_dataset.py --verificar  # check against manifest.json
+```
+
+The script only publishes rows with `es_sintetico=1`, refuses inventories with
+quarantined rows and only writes the reviewed columns. Own work is CC BY 4.0;
+third-party values keep their source terms (`dataset/LICENSE.md`).
+
 ## Automation
 
 `.github/workflows/bronce.yml` runs daily at 13:00 UTC (07:00 America/Mexico_City), validates
@@ -168,7 +186,7 @@ on every pull request.
 
 ## License
 
-MIT — see `LICENSE`.
+Code: MIT — see `LICENSE`. Dataset in `dataset/`: see `dataset/LICENSE.md`.
 
 ## Entregas
 
