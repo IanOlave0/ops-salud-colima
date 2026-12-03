@@ -1,8 +1,22 @@
-fecha,fase,tipo,descripcion,causa,severidad,minutos_correccion
-2026-11-09,extraccion,parser,12 semanas fallaban con "solo 13 entidades extraidas",Los PDFs insertan espacios dentro del nombre de la entidad (COLI M A),alta,25
-2026-11-09,extraccion,esquema,"Columna entidad vacia en 1344 filas",Faltaba incluir el campo entidad en el diccionario de salida,alta,10
-2026-11-09,extraccion,idempotencia,42 filas vacias persistian tras usar --force,El modo force mezclaba el CSV anterior con el nuevo,media,5
-2026-11-09,extraccion,cobertura,SE 35 sin tabla estatal parseable; 1 semana faltante,El PDF de esa semana no publica la tabla con el formato esperado,baja,0
-2026-11-09,automatizacion,idempotencia,Commit diario sin cambios reales de datos,La marca extraido_en se regeneraba en cada corrida,media,15
-2026-11-09,extraccion,agregacion,Se publicaba la semana ISO en curso con un solo dia,No se excluia la semana incompleta al agregar el clima,alta,10
-2026-11-09,extraccion,disponibilidad,Una ciudad desaparecio del CSV (485 a 388 filas),Fallo transitorio de la API sin reintentos ni respaldo,alta,20
+numero,fecha,tipo,fase_introducido,fase_eliminado,minutos_correccion,defecto_origen,descripcion,entrega,origen,evidencia
+1,2026-11-09,datos,codigo,pruebas,25,,"12 semanas fallaban con ""solo 13 entidades extraidas"". Causa: Los PDFs insertan espacios dentro del nombre de la entidad (COLI M A). Severidad alta. [Migrado: modulo extraccion, tipo original 'parser'; fases inferidas: se encontro al correr el extractor]",e0,declarado,
+2,2026-11-09,asignacion,codigo,pruebas,10,,"Columna entidad vacia en 1344 filas. Causa: Faltaba incluir el campo entidad en el diccionario de salida. Severidad alta. [Migrado: modulo extraccion, tipo original 'esquema'; fases inferidas: se encontro al correr el extractor]",e0,declarado,
+3,2026-11-09,funcion,codigo,pruebas,5,,"42 filas vacias persistian tras usar --force. Causa: El modo force mezclaba el CSV anterior con el nuevo. Severidad media. [Migrado: modulo extraccion, tipo original 'idempotencia'; fases inferidas: se encontro al correr el extractor]",e0,declarado,
+4,2026-11-09,datos,codigo,pruebas,0,,"SE 35 sin tabla estatal parseable; 1 semana faltante. Causa: El PDF de esa semana no publica la tabla con el formato esperado. Severidad baja. [Migrado: modulo extraccion, tipo original 'cobertura'; fases inferidas: se encontro al correr el extractor]",e0,declarado,
+5,2026-11-09,funcion,codigo,pruebas,15,,"Commit diario sin cambios reales de datos. Causa: La marca extraido_en se regeneraba en cada corrida. Severidad media. [Migrado: modulo automatizacion, tipo original 'idempotencia'; fases inferidas: se encontro al correr el extractor]",e0,declarado,
+6,2026-11-09,funcion,codigo,pruebas,10,,"Se publicaba la semana ISO en curso con un solo dia. Causa: No se excluia la semana incompleta al agregar el clima. Severidad alta. [Migrado: modulo extraccion, tipo original 'agregacion'; fases inferidas: se encontro al correr el extractor]",e0,declarado,
+7,2026-11-09,sistema,codigo,pruebas,20,,"Una ciudad desaparecio del CSV (485 a 388 filas). Causa: Fallo transitorio de la API sin reintentos ni respaldo. Severidad alta. [Migrado: modulo extraccion, tipo original 'disponibilidad'; fases inferidas: se encontro al correr el extractor]",e0,declarado,
+8,2026-11-23,verificacion,codigo,revision,7,,"Oro se escribia sin verificar hashes, versiones ni cobertura de la descarga DENUE/Marco",e2,reconstruido_git,8f03d5d
+9,2026-11-23,verificacion,codigo,revision,2,,"No se exigia cobertura completa, version del Marco ni area valida por zona",e2,reconstruido_git,f6aec8a
+10,2026-11-23,verificacion,codigo,revision,3,,El SHA del ZIP no estaba anclado y las pruebas de version y area no cubrian los casos limite,e2,reconstruido_git,27a61a8
+11,2026-11-23,funcion,codigo,revision,11,,Linaje incompleto y descarga sin limite de tamano,e2,reconstruido_git,b70e848
+12,2026-11-23,datos,codigo,revision,3,,La cobertura no se cerraba por actividad SCIAN y el Marco no quedaba anclado a su version,e2,reconstruido_git,66045c8
+13,2026-12-01,sistema,codigo,pruebas,,,La primera version vectorizada subia la memoria pico de 446 a 547 MB (armaba mensajes de error para todas las filas y formateaba el CSV completo). Minutos no registrados,e3,reconstruido_git,73e532c
+14,2026-12-01,entorno,codigo,pruebas,,,"El arnes media la memoria con ru_maxrss, que en Linux hereda el pico del proceso padre y la inflaba; se cambio a VmHWM. Minutos no registrados",e3,reconstruido_git,d9fc3f5
+15,2026-12-02,funcion,codigo,pruebas,,,"El consumo de filas con desabasto se marcaba como atipico y se winsorizaba hacia arriba, borrando la senal de desabasto. Introducido en E1 (26823f0), detectado con el evaluador de errores. PR #4. Minutos no registrados",e3,reconstruido_git,2809738
+16,2026-12-02,funcion,diseno,pruebas,,15,La primera correccion sacaba las filas sin stock tambien del calculo de limites y empeoraba los falsos positivos (semilla 45: de 32 a 52). Se descarto. Minutos no registrados,e3,reconstruido_git,2809738
+17,2026-12-02,funcion,codigo,pruebas,10,,"Box's M daba infinito: covarianza singular en celdas de medicamento (16 filas, una sin desabasto). Se calcula por turno y se reporta 'no aplicable' si un grupo es singular",e3,reconstruido_git,dc37f42
+18,2026-12-02,documentacion,codigo,pruebas,5,,La frase para el cliente decia '36 semanas' cuando eran 36 puntos del mapa (12 semanas de insumo y unidad x 3 turnos),e3,reconstruido_git,dc37f42
+19,2026-12-02,interfaz,codigo,pruebas,15,,"Etiquetas encimadas en el biplot (variabilidad con desabasto, pacientes con carga). Se combinan las flechas casi superpuestas",e3,reconstruido_git,dc37f42
+20,2026-12-02,asignacion,codigo,pruebas,3,,"Una prueba esperaba tasa de desabasto 0, pero el 7 de julio cae en la semana ISO 28 (valor correcto 1/7)",e3,reconstruido_git,dc37f42
+21,2026-12-02,verificacion,codigo,pruebas,5,,La prueba de PERMANOVA bajo H0 usaba un solo conjunto y fallaba por azar (p = 0.035). Se cambio por la tasa de error tipo I en 40 conjuntos,e3,reconstruido_git,dc37f42

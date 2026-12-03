@@ -1,11 +1,34 @@
-fecha,actividad,minutos,nota
-2026-11-09,Definicion del problema con enfermera del sector,45,Se descarto dengue y se reoriento a desabasto de insumos
-2026-11-09,Revision de fuentes publicas y robots.txt,25,DGE + Open-Meteo; se documentaron terminos y licencias
-2026-11-09,Creacion del repositorio en GitHub,10,Repo privado ops-salud-colima
-2026-11-09,Extractor de dengue (DGE),70,Parseo de PDFs con pdftotext y normalizacion de nombres
-2026-11-09,Extractor de clima (Open-Meteo),20,Agregacion semanal por ciudad
-2026-11-09,Workflow de GitHub Actions,15,Cron diario 13:00 UTC y commit automatico
-2026-11-09,Redaccion de propuesta y ficha de entrega,50,Incluye analisis etico y objetivos de calidad
-2026-11-09,Depuracion de defectos del extractor,40,Tres defectos corregidos y uno documentado
-2026-11-09,Idempotencia y robustez de la captura,45,Timestamps estables reintentos de API y semana incompleta
-2026-11-09,Verificacion del workflow en la nube,10,Corrida 42729434159 exitosa en GitHub Actions
+fecha,inicio,fin,interrupcion_min,minutos,fase,actividad,entrega,origen,evidencia
+2026-11-09,,,,45,planeacion,Definicion del problema con enfermera del sector (Se descarto dengue y se reoriento a desabasto de insumos),e0,declarado,
+2026-11-09,,,,25,planeacion,Revision de fuentes publicas y robots.txt (DGE + Open-Meteo; se documentaron terminos y licencias),e0,declarado,
+2026-11-09,,,,10,entorno,Creacion del repositorio en GitHub (Repo privado ops-salud-colima),e0,declarado,
+2026-11-09,,,,70,codigo,Extractor de dengue (DGE) (Parseo de PDFs con pdftotext y normalizacion de nombres),e0,declarado,
+2026-11-09,,,,20,codigo,Extractor de clima (Open-Meteo) (Agregacion semanal por ciudad),e0,declarado,
+2026-11-09,,,,15,entorno,Workflow de GitHub Actions (Cron diario 13:00 UTC y commit automatico),e0,declarado,
+2026-11-09,,,,50,documentacion,Redaccion de propuesta y ficha de entrega (Incluye analisis etico y objetivos de calidad),e0,declarado,
+2026-11-09,,,,40,codigo,Depuracion de defectos del extractor (Tres defectos corregidos y uno documentado),e0,declarado,
+2026-11-09,,,,45,codigo,Idempotencia y robustez de la captura (Timestamps estables reintentos de API y semana incompleta),e0,declarado,
+2026-11-09,,,,10,entorno,Verificacion del workflow en la nube (Corrida 42729434159 exitosa en GitHub Actions),e0,declarado,
+2026-11-13,19:56,20:26,,30,codigo,"feat(e1): pipeline hibrido de limpieza, integracion y puerta de calidad",e1,reconstruido_git,26823f0
+2026-11-23,17:17,17:47,,30,codigo,feat(e2): captura DENUE agregada e integracion geoespacial con linaje,e2,reconstruido_git,bbbd944
+2026-11-23,17:47,17:47,,0,codigo,"datos(e2): publica snapshot DENUE, poligonos, mapa y documentacion",e2,reconstruido_git,ab2b045
+2026-11-23,17:47,17:53,,7,pruebas,"fix(e2): verifica hashes, versiones y cobertura antes de Oro",e2,reconstruido_git,8f03d5d
+2026-11-23,17:53,17:53,,0,documentacion,docs(e2): registra fuente SCIAN y hash del ZIP,e2,reconstruido_git,10210a7
+2026-11-23,17:53,17:56,,2,pruebas,"fix(e2): exige cobertura completa, version de Marco y area valida",e2,reconstruido_git,f6aec8a
+2026-11-23,17:56,17:59,,3,pruebas,fix(e2): ancla SHA del ZIP y refuerza pruebas de version y area,e2,reconstruido_git,27a61a8
+2026-11-23,17:59,18:10,,11,pruebas,fix(e2): refuerza linaje y descarga con limite de tamano,e2,reconstruido_git,b70e848
+2026-11-23,18:10,18:13,,3,pruebas,fix(e2): cierra cobertura por actividad y ancla Marco,e2,reconstruido_git,66045c8
+2026-11-30,16:01,16:31,,30,documentacion,docs: actualiza README a E2 y excluye contactos de Git,e2,reconstruido_git,5016961
+2026-11-30,16:31,16:31,,0,entorno,ci: corre las pruebas offline en cada push y PR,e2,reconstruido_git,30080b5
+2026-11-30,16:31,16:35,,4,documentacion,docs(e2): marca la entrega y el tag e2 como completados,e2,reconstruido_git,cbf2c19
+2026-12-01,15:38,16:08,,30,codigo,"perf(e3): vectoriza validacion, atipicos y escritura CSV sin cambiar salidas",e3,reconstruido_git,73e532c
+2026-12-01,16:08,16:08,,0,codigo,feat(e3): arnes de benchmark y linea base del tag e2,e3,reconstruido_git,d9fc3f5
+2026-12-02,23:35,00:05,,30,documentacion,docs(e3): documenta la optimizacion medida y registra el benchmark final,e3,reconstruido_git,ff1805f
+2026-12-02,00:05,00:12,,7,pruebas,fix(e3): no marca como atipico el consumo limitado por stock,e3,reconstruido_git,2809738
+2026-12-02,13:17,13:47,,30,codigo,"feat(e3): analisis multivariado con PCA, MANOVA y PERMANOVA",e3,reconstruido_git,dc37f42
+2026-12-02,19:05,19:35,,30,documentacion,docs(e3): mide la reduccion de errores contra e2 y completa la seccion 7,e3,reconstruido_git,b4fa4bb
+2026-12-02,19:35,19:48,,12,codigo,feat(e3): publica el dataset limpio con licencia y manifiesto,e3,reconstruido_git,21e9fc8
+2026-12-02,19:48,19:56,,9,documentacion,docs(e3): corrige el datasheet y lo alinea con el dataset publicado,e3,reconstruido_git,d118f4b
+2026-12-02,19:56,20:10,,13,documentacion,docs(e3): agrega la ficha de entrega y la relatoria de E3,e3,reconstruido_git,4cc3fef
+2026-12-02,20:10,20:17,,8,codigo,feat(e3): agrega el tablero estático del mapa multivariado,e3,reconstruido_git,34f882d
+2026-12-02,22:26,22:56,,30,documentacion,"docs(e3): agrega al datasheet la seccion de limitaciones, etica y PII",e3,reconstruido_git,847616d

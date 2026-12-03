@@ -1,6 +1,15 @@
-fecha,fase,horas,descripcion
-2026-11-09,Análisis,1.5,Revisión de la propuesta de Ian y alineación con el resto de archivos
-2026-11-09,Documentación,2.0,Reescritura de analisis-etico.md y plan-datos.md
-2026-11-09,Documentación,1.0,Redacción de entrevista.md con las respuestas de la informante E-01
-2026-11-09,Análisis,0.5,Revisión de coherencia entre propuesta, entrevista y plan de datos
-2026-11-09,Documentación,0.5,Actualización de README.md, ENTREGA.md y checklist.md
+fecha,inicio,fin,interrupcion_min,minutos,fase,actividad,entrega,origen,evidencia
+2026-11-09,,,,90,planeacion,Revisión de la propuesta de Ian y alineación con el resto de archivos,e0,declarado,
+2026-11-09,,,,120,documentacion,Reescritura de analisis-etico.md y plan-datos.md,e0,declarado,
+2026-11-09,,,,60,documentacion,Redacción de entrevista.md con las respuestas de la informante E-01,e0,declarado,
+2026-11-09,,,,30,planeacion,"Revisión de coherencia entre propuesta, entrevista y plan de datos",e0,declarado,
+2026-11-09,,,,30,documentacion,"Actualización de README.md, ENTREGA.md y checklist.md",e0,declarado,
+2026-11-13,17:01,17:31,,30,codigo,feat(e1): add data integration quality gate and quarantine,e1,reconstruido_git,6bd4b2f
+2026-11-23,13:00,13:30,,30,codigo,"feat(e2): agrega catalogo SCIAN, requerimientos y tests iniciales (T1)",e2,reconstruido_git,03baefc
+2026-11-23,13:30,13:33,,4,codigo,"feat(e2): agrega logica de integracion geoespacial, calculo de densidad y mapa (T2)",e2,reconstruido_git,3056ebb
+2026-11-23,13:33,13:36,,3,documentacion,"docs(e2): agrega declaracion de etica, licencias y fuentes de datos (T1/T3)",e2,reconstruido_git,104dff4
+2026-12-01,19:11,19:41,,30,codigo,"feat(e3): implementa evaluador de errores, genera metricas base y actualiza datasheet",e3,reconstruido_git,0f8bf31
+2026-12-02,14:36,15:06,,30,pruebas,"fix(e3): atiende revision de Ian (datasheet, error handling, metricas por semilla y FP consumo)",e3,reconstruido_git,7dcfa5a
+2026-12-02,15:06,16:17,,71,entorno,chore: init files,e3,reconstruido_git,e1418b7
+2026-12-02,16:17,16:21,,4,documentacion,docs(e3): agrega métricas de validación de la versión optimizada,e3,reconstruido_git,687cf36
+2026-12-02,16:21,16:21,,0,entorno,chore: ignora CLAUDE.md,e3,reconstruido_git,ce39540
