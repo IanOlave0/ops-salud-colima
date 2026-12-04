@@ -7,6 +7,7 @@ Salida: datos_crudos/clima_ciudades_semanal.csv
 
 from __future__ import annotations
 
+import argparse
 import csv
 import sys
 import time
@@ -96,7 +97,9 @@ def descarga(ciudad: str, lat: float, lon: float, intentos: int = 4) -> list[dic
     return filas
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    # Sin opciones; --help describe el script en vez de ejecutarlo (hallazgo AI-06).
+    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args(argv)
     SALIDA.parent.mkdir(parents=True, exist_ok=True)
 
     # Datos previos: sirven para conservar marcas de tiempo y para no perder

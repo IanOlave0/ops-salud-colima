@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
-import sys
 from pathlib import Path
 
 MIN_PERIODOS = 36
@@ -18,7 +18,9 @@ def periodos(ruta: Path) -> set[tuple[int, int]]:
         return {(int(r["anio"]), int(r["semana"])) for r in csv.DictReader(fh)}
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    # Sin opciones; --help describe el script en vez de ejecutarlo (hallazgo AI-06).
+    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args(argv)
     fallos = 0
     for ruta in (DENGUE, CLIMA):
         if not ruta.exists():

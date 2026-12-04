@@ -2,8 +2,13 @@ name: Captura Bronce
 
 on:
   schedule:
-    # 13:00 UTC = 07:00 America/Mexico_City
-    - cron: "0 13 * * *"
+    # 13:17 UTC = 07:17 America/Mexico_City. Minuto 17 y no 0: GitHub retrasa o
+    # descarta más los cron a la hora en punto (mediana de 8 h de retraso en la
+    # bitácora de noviembre). Acción correctiva AI-01, docs/E3/calidad/cierre-auditoria.md.
+    - cron: "17 13 * * *"
+    # Corrida de respaldo 12 h después: si la primera se pierde, la ranura del día
+    # se atiende antes de vencer su plazo de 24 h. Sin cambios en los datos no hay commit.
+    - cron: "17 1 * * *"
   workflow_dispatch:
 
 permissions:

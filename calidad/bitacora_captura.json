@@ -1,0 +1,257 @@
+{
+  "flujo": "bronce.yml",
+  "fuente": "gh run list --workflow bronce.yml --json databaseId,conclusion,status,createdAt,startedAt,updatedAt,event,headSha",
+  "corte": "2026-12-04T00:37:12Z",
+  "ejecuciones": [
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-10T00:35:15Z",
+      "databaseId": 42729434159,
+      "event": "workflow_dispatch",
+      "headSha": "11189e969635d98a5df08e8b05368b9a18c9ad52",
+      "startedAt": "2026-11-10T00:35:15Z",
+      "status": "completed",
+      "updatedAt": "2026-11-10T00:35:50Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-10T00:39:43Z",
+      "databaseId": 42729990091,
+      "event": "workflow_dispatch",
+      "headSha": "8c5b069d7ce2cbdce2d78581f5b9c1a7a93d27ce",
+      "startedAt": "2026-11-10T00:39:43Z",
+      "status": "completed",
+      "updatedAt": "2026-11-10T00:40:20Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-10T20:07:27Z",
+      "databaseId": 42892115897,
+      "event": "schedule",
+      "headSha": "d181bee0e0c56972ae189fc61f5185b50aa1648a",
+      "startedAt": "2026-11-10T20:07:27Z",
+      "status": "completed",
+      "updatedAt": "2026-11-10T20:08:03Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-11T19:56:36Z",
+      "databaseId": 43091842872,
+      "event": "schedule",
+      "headSha": "d181bee0e0c56972ae189fc61f5185b50aa1648a",
+      "startedAt": "2026-11-11T19:56:36Z",
+      "status": "completed",
+      "updatedAt": "2026-11-11T19:57:26Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-12T20:34:22Z",
+      "databaseId": 43301624093,
+      "event": "schedule",
+      "headSha": "d181bee0e0c56972ae189fc61f5185b50aa1648a",
+      "startedAt": "2026-11-12T20:34:22Z",
+      "status": "completed",
+      "updatedAt": "2026-11-12T20:34:58Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-13T20:11:49Z",
+      "databaseId": 43499283682,
+      "event": "schedule",
+      "headSha": "d1bb3b3aca1d1d1e5a6b7103813763cabca46801",
+      "startedAt": "2026-11-13T20:11:49Z",
+      "status": "completed",
+      "updatedAt": "2026-11-13T20:12:17Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-14T18:36:46Z",
+      "databaseId": 43627571499,
+      "event": "schedule",
+      "headSha": "76bb1b296860288cf5d9f403e685e8c7f83f15e1",
+      "startedAt": "2026-11-14T18:36:46Z",
+      "status": "completed",
+      "updatedAt": "2026-11-14T18:37:26Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-15T19:11:45Z",
+      "databaseId": 43751053144,
+      "event": "schedule",
+      "headSha": "76bb1b296860288cf5d9f403e685e8c7f83f15e1",
+      "startedAt": "2026-11-15T19:11:45Z",
+      "status": "completed",
+      "updatedAt": "2026-11-15T19:12:28Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-16T22:40:44Z",
+      "databaseId": 43972349147,
+      "event": "schedule",
+      "headSha": "76bb1b296860288cf5d9f403e685e8c7f83f15e1",
+      "startedAt": "2026-11-16T22:40:44Z",
+      "status": "completed",
+      "updatedAt": "2026-11-16T22:41:11Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-17T21:27:18Z",
+      "databaseId": 44179975750,
+      "event": "schedule",
+      "headSha": "152f8651c76d26447bfc135e455e264da6c9dbd2",
+      "startedAt": "2026-11-17T21:27:18Z",
+      "status": "completed",
+      "updatedAt": "2026-11-17T21:27:49Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-18T21:01:28Z",
+      "databaseId": 44397113600,
+      "event": "schedule",
+      "headSha": "152f8651c76d26447bfc135e455e264da6c9dbd2",
+      "startedAt": "2026-11-18T21:01:28Z",
+      "status": "completed",
+      "updatedAt": "2026-11-18T21:02:04Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-19T21:05:53Z",
+      "databaseId": 44615308162,
+      "event": "schedule",
+      "headSha": "152f8651c76d26447bfc135e455e264da6c9dbd2",
+      "startedAt": "2026-11-19T21:05:53Z",
+      "status": "completed",
+      "updatedAt": "2026-11-19T21:06:39Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-20T20:51:57Z",
+      "databaseId": 44815180745,
+      "event": "schedule",
+      "headSha": "65c8bf9c8ac214b08a8113c6c1abf330c3b2ab81",
+      "startedAt": "2026-11-20T20:51:57Z",
+      "status": "completed",
+      "updatedAt": "2026-11-20T20:52:36Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-21T19:53:52Z",
+      "databaseId": 44943378619,
+      "event": "schedule",
+      "headSha": "54cec9d3f3f48e15a0ea61e8d2dd658dfbeb5d4a",
+      "startedAt": "2026-11-21T19:53:52Z",
+      "status": "completed",
+      "updatedAt": "2026-11-21T19:54:21Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-22T20:04:10Z",
+      "databaseId": 45064299311,
+      "event": "schedule",
+      "headSha": "54cec9d3f3f48e15a0ea61e8d2dd658dfbeb5d4a",
+      "startedAt": "2026-11-22T20:04:10Z",
+      "status": "completed",
+      "updatedAt": "2026-11-22T20:04:33Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-24T00:30:11Z",
+      "databaseId": 45297665691,
+      "event": "schedule",
+      "headSha": "66045c8576c70389ef7113cd2464b7cb93afb135",
+      "startedAt": "2026-11-24T00:30:11Z",
+      "status": "completed",
+      "updatedAt": "2026-11-24T00:34:09Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-24T22:51:21Z",
+      "databaseId": 45504775025,
+      "event": "schedule",
+      "headSha": "f2e8c7ad5b3e8d07379572d14d936c1d1437fb39",
+      "startedAt": "2026-11-24T22:51:21Z",
+      "status": "completed",
+      "updatedAt": "2026-11-24T22:51:52Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-25T22:04:21Z",
+      "databaseId": 45710024804,
+      "event": "schedule",
+      "headSha": "f2e8c7ad5b3e8d07379572d14d936c1d1437fb39",
+      "startedAt": "2026-11-25T22:04:21Z",
+      "status": "completed",
+      "updatedAt": "2026-11-25T22:04:55Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-26T22:02:30Z",
+      "databaseId": 45902159847,
+      "event": "schedule",
+      "headSha": "f2e8c7ad5b3e8d07379572d14d936c1d1437fb39",
+      "startedAt": "2026-11-26T22:02:30Z",
+      "status": "completed",
+      "updatedAt": "2026-11-26T22:02:59Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-27T21:45:10Z",
+      "databaseId": 46072308649,
+      "event": "schedule",
+      "headSha": "faba2f9ea2e98914fefcf7cf312f629caf6c2d84",
+      "startedAt": "2026-11-27T21:45:10Z",
+      "status": "completed",
+      "updatedAt": "2026-11-27T21:45:48Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-28T20:40:26Z",
+      "databaseId": 46187624201,
+      "event": "schedule",
+      "headSha": "65fc751a88ed7a004aa95ef279536c5442360d2e",
+      "startedAt": "2026-11-28T20:40:26Z",
+      "status": "completed",
+      "updatedAt": "2026-11-28T20:40:57Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-29T21:03:31Z",
+      "databaseId": 46309962912,
+      "event": "schedule",
+      "headSha": "65fc751a88ed7a004aa95ef279536c5442360d2e",
+      "startedAt": "2026-11-29T21:03:31Z",
+      "status": "completed",
+      "updatedAt": "2026-11-29T21:04:47Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-01T03:24:14Z",
+      "databaseId": 46568256114,
+      "event": "schedule",
+      "headSha": "cbf2c1929f022e88b8ac72abe51ecb07450815c0",
+      "startedAt": "2026-12-01T03:24:14Z",
+      "status": "completed",
+      "updatedAt": "2026-12-01T03:24:54Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-02T11:29:23Z",
+      "databaseId": 46871696950,
+      "event": "schedule",
+      "headSha": "20158bb2b4de20b51bcf1fb10344ec4117454fb1",
+      "startedAt": "2026-12-02T11:29:23Z",
+      "status": "completed",
+      "updatedAt": "2026-12-02T11:30:06Z"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-03T15:26:50Z",
+      "databaseId": 47138638206,
+      "event": "schedule",
+      "headSha": "6c1a6b62cbdb75567b72aa448f4bc4f2ff5fe14c",
+      "startedAt": "2026-12-03T15:26:50Z",
+      "status": "completed",
+      "updatedAt": "2026-12-03T15:27:32Z"
+    }
+  ]
+}
