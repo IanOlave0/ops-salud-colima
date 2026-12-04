@@ -206,6 +206,23 @@ versionados en el repositorio.
 - [x] Merge y tag `e3`.
 - [x] Registro en el formulario oficial.
 
+## Ingeniería de Datos
+
+| Criterio de la rúbrica | Evidencia (enlace) | Nota del equipo |
+|---|---|---|
+| Optimización medida (50) | [`optimizacion.md`](optimizacion.md), [`benchmark/`](benchmark/), [`errores/`](errores/) | Tiempo, memoria y errores antes y después, con inventario sintético |
+| Dataset publicado (40) | [`dataset/`](../../dataset/README.md), [licencia](../../dataset/LICENSE.md), [datasheet](datasheet.md) | Licencia por partes |
+| Relatoría de etapa (10) | [`relatoria-E3.md`](../relatoria-E3.md) | Compartida por las tres materias |
+
+## Análisis Estadístico
+
+| Criterio de la rúbrica | Evidencia (enlace) | Nota del equipo |
+|---|---|---|
+| Matriz y normalidad multivariada (15) | [`multivariado.md`](multivariado.md), [Q-Q](figuras/qq_mahalanobis.png) | Mardia rechaza la normalidad |
+| Componentes principales (35) | [notebook](../../laboratorio/e3_multivariado.ipynb), [biplot](figuras/biplot.png), [sedimentación](figuras/scree.png) | PC1 y PC2: 71.2 % |
+| MANOVA (25) | [`multivariado.md`](multivariado.md) | Pillai y Wilks, con PERMANOVA |
+| Mapa en el tablero (15) | [captura](figuras/tablero_e3.png), `python tablero/servir.py` | Sin URL pública; la captura es del diseño anterior |
+
 ## Anexo · Calidad en Sistemas de Información (U4, temas 4.3 a 4.7)
 
 Agregado el 3 de diciembre de 2026 (rama `feature/calidad-ian`).
