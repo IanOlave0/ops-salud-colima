@@ -9,9 +9,9 @@
       "columnas": 28
     },
     "colima_semanal.csv": {
-      "sha256": "c5a06a621d783c89270f340756db99394f007242e761ffaa9e834403c35eabcb",
+      "sha256": "a0216758b1b523b7b5cd44934ad2d2c0f1d0282496a5c7bb6e943c7656c432bf",
       "filas": 45,
-      "columnas": 41
+      "columnas": 42
     },
     "farmacias_municipio.csv": {
       "sha256": "b8d9cc5297166fdc770a1a487f13c48c1b7c6922b4e9ed6d6be3c378eb8c80e8",
@@ -31,10 +31,10 @@
   },
   "codigo_sha256": {
     "src/preprocesar_inventario.py": "b3cb0e21853a2b7d8a2da39626896014a50700f2816c997778f855022468c0df",
-    "src/integrar_publicos.py": "00c6ae99d0d74406e0f77a00e6f636826c5293b1df505f5cab3b80fe4072e611",
+    "src/integrar_publicos.py": "e378917f876bd24d625bdfce720598d5cc815e2043c0fbc8b976501ad560dc75",
     "src/e2/integrar_geoespacial.py": "968e5a01cbbc41f2881f3fca37ea87d9780fc84959d213056a2ef0180d76e151",
     "src/e2/ejecutar_e2.py": "8f3085e54c28baee39ad64b228ccbab6a20a0910a417005cbcc7bd0504a82b4c",
-    "src/e3/publicar_dataset.py": "df0191c66f36378be7a9c819b87ca7ca42bdd2cc525657837774aca0894f0028"
+    "src/e3/publicar_dataset.py": "69f77c3a201d8a7933a800bb30ab0f0cde9e80729803b55e71176ef4092b6c44"
   },
   "regenerar": "python src/e3/publicar_dataset.py",
   "verificar": "python src/e3/publicar_dataset.py --verificar"

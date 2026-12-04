@@ -94,8 +94,11 @@ banderas se conservan y el mecanismo no se afirma como certeza.
   valor, porque los extremos meteorológicos pueden ser eventos reales.
 - Min-Max y Z-Score se agregan como columnas derivadas para clima y
   `probables_2026`; los originales se conservan.
-- `riesgo_dengue` discretiza `probables_2026`: `sin_reportes` (0), `bajo`
-  (1–10), `medio` (11–50), `alto` (>50).
+- `riesgo_dengue` discretiza `probables_2026_nuevos`, los casos probables
+  **nuevos** por semana (diferencia del acumulado, dividida entre las semanas
+  transcurridas): `sin_reportes` (0), `bajo` (1–10), `medio` (11–50), `alto`
+  (>50), `sin_dato` si no se puede calcular. Corregido el 3 de diciembre de 2026:
+  antes usaba el acumulado y quedaba en `alto` desde la semana 3 (hallazgo AI-03).
 - Oro agrega una fila por semana con indicadores seleccionados; es reducción
   por agregación, no muestreo destructivo.
 

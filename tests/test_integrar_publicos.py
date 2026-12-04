@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import os
 import tempfile
 import unittest
@@ -16,6 +15,8 @@ from src.integrar_publicos import (
     COLUMNAS_CLIMA,
     COLUMNAS_DENGUE,
     ErrorEsquema,
+    casos_nuevos_por_semana,
+    clasificar_riesgo,
     construir_oro,
     ejecutar,
     integrar,
@@ -317,6 +318,40 @@ class EjecucionTest(unittest.TestCase):
                     msg=f"no se restauró {ruta}",
                 )
             self.assertEqual(list(raiz.glob("*.tmp")), [])
+
+
+class TestRiesgoDengue(unittest.TestCase):
+    """AI-03: el riesgo se calcula con casos nuevos por semana, no con el acumulado."""
+
+    def _df(self, semanas, acumulado, anio=2026):
+        return pd.DataFrame({"anio": anio, "semana": semanas, "probables_2026": acumulado})
+
+    def test_nuevos_es_la_diferencia_del_acumulado(self):
+        nuevos = casos_nuevos_por_semana(self._df([1, 2, 3], [12, 40, 40]))
+        self.assertEqual(nuevos.tolist(), [12.0, 28.0, 0.0])
+
+    def test_hueco_de_semana_se_reparte_entre_las_semanas_transcurridas(self):
+        nuevos = casos_nuevos_por_semana(self._df([34, 36], [893, 955]))
+        self.assertTrue(np.isnan(nuevos.iloc[0]))  # no empieza en la semana 1
+        self.assertEqual(nuevos.iloc[1], 31.0)
+
+    def test_diferencia_negativa_queda_faltante(self):
+        nuevos = casos_nuevos_por_semana(self._df([1, 2], [10, 7]))
+        self.assertTrue(np.isnan(nuevos.iloc[1]))
+
+    def test_no_mezcla_anios(self):
+        df = pd.concat([self._df([52], [500], anio=2025), self._df([1], [4])])
+        self.assertEqual(casos_nuevos_por_semana(df.reset_index(drop=True)).tolist()[1], 4.0)
+
+    def test_clasificacion_y_sin_dato(self):
+        riesgo = clasificar_riesgo(pd.Series([0, 5, 50, 51, np.nan]))
+        self.assertEqual(riesgo.tolist(), ["sin_reportes", "bajo", "medio", "alto", "sin_dato"])
+
+    def test_acumulado_alto_con_pocos_casos_nuevos_no_es_alto(self):
+        df = self._df(list(range(1, 11)), [60 + i for i in range(10)])
+        riesgo = clasificar_riesgo(casos_nuevos_por_semana(df))
+        self.assertEqual(riesgo.iloc[0], "alto")
+        self.assertTrue((riesgo.iloc[1:] == "bajo").all())
 
 
 if __name__ == "__main__":

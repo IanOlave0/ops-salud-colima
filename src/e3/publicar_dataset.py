@@ -86,7 +86,8 @@ COLUMNAS = {
         "precipitacion_mm_zscore", "humedad_media_pct_imputado",
         "humedad_media_pct_analisis", "humedad_media_pct_minmax",
         "humedad_media_pct_zscore", "probables_2026_minmax",
-        "probables_2026_zscore", "posible_atipico", "riesgo_dengue",
+        "probables_2026_zscore", "posible_atipico", "probables_2026_nuevos",
+        "riesgo_dengue",
     ],
     "farmacias_municipio.csv": [
         "zona_codigo", "municipio", "pob_total", "farmacias_464111",

@@ -324,12 +324,9 @@ def integrar(
     merged["probables_2026_zscore"] = _zscore(merged["probables_2026"])
 
     merged, atipicos = _marcar_atipicos(merged)
-    merged["riesgo_dengue"] = pd.cut(
-        merged["probables_2026"],
-        bins=[-1, 0, 10, 50, np.inf],
-        labels=["sin_reportes", "bajo", "medio", "alto"],
-    ).astype("string")
     merged = merged.sort_values(["anio", "semana"], kind="mergesort").reset_index(drop=True)
+    merged["probables_2026_nuevos"] = casos_nuevos_por_semana(merged)
+    merged["riesgo_dengue"] = clasificar_riesgo(merged["probables_2026_nuevos"])
 
     interseccion = len(
         set(zip(d["anio"], d["semana"])) & set(zip(c["anio"], c["semana"]))
@@ -372,12 +369,50 @@ def integrar(
     return merged, reporte
 
 
+UMBRALES_RIESGO = [-1, 0, 10, 50, np.inf]
+ETIQUETAS_RIESGO = ["sin_reportes", "bajo", "medio", "alto"]
+
+
+def casos_nuevos_por_semana(df: pd.DataFrame) -> pd.Series:
+    """Casos probables nuevos por semana a partir del acumulado anual de la DGE.
+
+    ``probables_2026`` es un acumulado: clasificarlo directamente deja la serie en
+    ``alto`` desde la semana 3 (hallazgo AI-03). Aquí se toma la diferencia con la
+    semana anterior del mismo año y se divide entre las semanas transcurridas, para
+    que un hueco (la DGE no publicó la semana 35) no duplique la cifra. La semana 1
+    usa el acumulado tal cual, porque el año empieza en cero.
+
+    Queda en faltante si no se puede calcular sin suponer nada: primera semana
+    observada distinta de la 1, o una diferencia negativa (reclasificación de la DGE).
+    ``df`` debe venir ordenado por ``(anio, semana)``.
+    """
+    acumulado = df["probables_2026"].astype(float)
+    nuevos = acumulado.groupby(df["anio"]).diff()
+    semanas = df["semana"].groupby(df["anio"]).diff()
+    primera = nuevos.isna()
+    nuevos = nuevos.where(~primera, acumulado.where(df["semana"].eq(1)))
+    semanas = semanas.where(~primera, 1.0)
+    por_semana = nuevos / semanas
+    return por_semana.where(por_semana >= 0).round(2)
+
+
+def clasificar_riesgo(nuevos: pd.Series) -> pd.Series:
+    """Rango operativo de casos nuevos por semana; ``sin_dato`` si no se pudo calcular.
+
+    Los umbrales (0, 1–10, 11–50, > 50) son operativos, no epidemiológicos: un canal
+    endémico con varios años de historia sería el método correcto.
+    """
+    riesgo = pd.cut(nuevos, bins=UMBRALES_RIESGO, labels=ETIQUETAS_RIESGO).astype("string")
+    return riesgo.fillna("sin_dato")
+
+
 def construir_oro(plata: pd.DataFrame) -> pd.DataFrame:
     oro = (
         plata.groupby(["anio", "semana"], as_index=False)
         .agg(
             entidad=("entidad", "first"),
             probables_2026=("probables_2026", "sum"),
+            probables_2026_nuevos=("probables_2026_nuevos", "first"),
             confirmados_2026=("confirmados_2026", "sum"),
             defunciones_2026=("defunciones_2026", "sum"),
             temp_media_c=("temp_media_c_analisis", "mean"),

@@ -1,0 +1,12 @@
+# Linter del proyecto (plan SQA, docs/E1/calidad/plan-sqa.md §4).
+# Se corre en CI en cada push y en cada PR: `ruff check src tests`.
+target-version = "py312"
+line-length = 100
+
+[lint]
+# E/W: estilo PEP 8 · F: errores (nombres sin definir, imports sin uso) · B: errores probables
+select = ["E", "W", "F", "B"]
+ignore = [
+    "E501",  # líneas largas: tablas y mensajes en español; line-length queda como guía
+    "B905",  # zip() sin strict: el código de E1–E3 ya está congelado y validado con pruebas
+]

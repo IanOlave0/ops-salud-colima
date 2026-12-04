@@ -1,0 +1,176 @@
+{
+  "tablas": {
+    "semanal": "datos_oro/indicadores_semanales_colima.csv",
+    "farmacias": "datos_oro/e2/publico/indicadores_farmacias_zona.csv",
+    "multivariada": "datos_oro/e3/matriz_multivariada.csv"
+  },
+  "tablas_faltantes": [],
+  "caracteristicas": {
+    "exactitud": {
+      "valores": 150,
+      "coinciden": 150,
+      "exactitud": 1.0,
+      "semanas": [
+        10,
+        30,
+        45
+      ],
+      "entidades": [
+        "Colima",
+        "Guerrero",
+        "Jalisco",
+        "Michoacán",
+        "Veracruz"
+      ],
+      "diferencias": [],
+      "fidelidad_bronce_oro": 1.0
+    },
+    "completitud": {
+      "celdas": {
+        "semanal": 1.0,
+        "farmacias": 1.0,
+        "multivariada": 1.0
+      },
+      "semanas_oro_vs_publicadas": 0.9783,
+      "semanas_con_clima_observado": 1.0,
+      "municipios_con_consulta_completa": 1.0,
+      "inventario_sin_imputar": 0.9717,
+      "oro_minima_celdas": 1.0
+    },
+    "consistencia": {
+      "reglas": [
+        {
+          "tabla": "semanal",
+          "regla": "clave (anio, semana) única",
+          "filas": 45,
+          "violaciones": 0
+        },
+        {
+          "tabla": "semanal",
+          "regla": "humedad en [0, 100]",
+          "filas": 45,
+          "violaciones": 0
+        },
+        {
+          "tabla": "semanal",
+          "regla": "precipitación ≥ 0",
+          "filas": 45,
+          "violaciones": 0
+        },
+        {
+          "tabla": "semanal",
+          "regla": "casos y defunciones ≥ 0",
+          "filas": 45,
+          "violaciones": 0
+        },
+        {
+          "tabla": "farmacias",
+          "regla": "zona única",
+          "filas": 10,
+          "violaciones": 0
+        },
+        {
+          "tabla": "farmacias",
+          "regla": "total = 464111 + 464112",
+          "filas": 10,
+          "violaciones": 0
+        },
+        {
+          "tabla": "farmacias",
+          "regla": "densidad = total / área",
+          "filas": 10,
+          "violaciones": 0
+        },
+        {
+          "tabla": "multivariada",
+          "regla": "tasa de desabasto en [0, 1]",
+          "filas": 480,
+          "violaciones": 0
+        },
+        {
+          "tabla": "multivariada",
+          "regla": "es_sintetico = 1",
+          "filas": 480,
+          "violaciones": 0
+        },
+        {
+          "tabla": "multivariada",
+          "regla": "clave (insumo, unidad, turno, año, semana) única",
+          "filas": 480,
+          "violaciones": 0
+        },
+        {
+          "tabla": "plata_semanal",
+          "regla": "confirmados = no grave + con alarma/grave (2025 y 2026)",
+          "filas": 45,
+          "violaciones": 0
+        },
+        {
+          "tabla": "plata_inventario",
+          "regla": "existencia final = inicial + entradas − consumo",
+          "filas": 3600,
+          "violaciones": 0
+        }
+      ],
+      "reglas_cumplidas": 12,
+      "reglas_totales": 12
+    },
+    "credibilidad": {
+      "semanal_con_documento_oficial": 1.0,
+      "farmacias_con_hash_de_fuente": 1.0,
+      "multivariada_declarada_sintetica": 1.0
+    },
+    "actualidad": {
+      "semanas_publicadas_por_dge": 46,
+      "ultima_semana_en_oro": 46,
+      "ultima_extraccion_dengue": "2026-11-26T22:02:52+00:00"
+    },
+    "conformidad": {
+      "columnas_con_datos_personales": [],
+      "cumple_lfpdppp": true
+    },
+    "confidencialidad": {
+      "inventario_oro_100pct_sintetico": true,
+      "plata_y_oro_fuera_de_git": true
+    },
+    "comprensibilidad": {
+      "columnas_oro": 45,
+      "documentadas": 45,
+      "proporcion": 1.0,
+      "sin_documentar": []
+    },
+    "trazabilidad": {
+      "semanal_hasta_documento_y_fecha": 1.0,
+      "farmacias_con_linaje": 1.0,
+      "multivariada_hasta_plata": 1.0
+    },
+    "eficiencia": {
+      "semanal": {
+        "filas": 45,
+        "bytes": 3443,
+        "bytes_por_fila": 76.5
+      },
+      "farmacias": {
+        "filas": 10,
+        "bytes": 4606,
+        "bytes_por_fila": 460.6
+      },
+      "multivariada": {
+        "filas": 480,
+        "bytes": 60890,
+        "bytes_por_fila": 126.9
+      }
+    },
+    "portabilidad": {
+      "formato": "CSV UTF-8 con encabezado",
+      "tablas_legibles": 3,
+      "tablas": 3
+    },
+    "disponibilidad": {
+      "fuente": "docs/E1/calidad/fiabilidad.json",
+      "corte": "2026-12-04T00:37:12Z",
+      "disponibilidad_14_dias": 0.9927,
+      "cumplimiento_ranuras_14_dias": 0.9286
+    }
+  }
+}

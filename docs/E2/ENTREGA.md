@@ -134,3 +134,14 @@ mínimos, agregados y atribuidos.
 - [x] Revisión final de calidad/seguridad.
 - [x] Merge y tag `e2`.
 - [x] Registro en el formulario oficial.
+
+## Anexo · Calidad en Sistemas de Información (U4, temas 4.1 y 4.2)
+
+Agregado el 3 de diciembre de 2026, **después** del tag `e2` (hallazgo AI-01).
+
+| Criterio de la rúbrica | Evidencia | Nota del equipo |
+|---|---|---|
+| Evaluación ISO/IEC 25010 (30) | [`calidad/iso25010.md`](calidad/iso25010.md) | Nueve características de la edición 2023, cada una con métrica medida; promedio 4.0 / 5 |
+| Evaluación ISO/IEC 25012 (25) | [`calidad/iso25012.md`](calidad/iso25012.md), [`calidad/iso25012.json`](calidad/iso25012.json), `src/calidad/iso25012.py` | 15 características medidas sobre Oro. Exactitud 150 / 150 contra los PDF de la DGE |
+| Antecedentes normativos (10) | [`calidad/antecedentes-normativos.md`](calidad/antecedentes-normativos.md) | ISO/IEC 9126 → SQuaRE; ISO 9001:2026 y su enfoque a procesos |
+| Auditoría cruzada (25) | [`calidad/auditoria-interna.md`](calidad/auditoria-interna.md) | **No hubo auditoría cruzada.** Se hizo una auditoría interna con el mismo formato: 11 hallazgos (0 críticos, 6 mayores, 5 menores) |

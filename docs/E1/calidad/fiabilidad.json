@@ -1,0 +1,197 @@
+{
+  "corte": "2026-12-04T00:37:12Z",
+  "definiciones": {
+    "ranura": "una por día a las 13:00 UTC",
+    "plazo_h": 24.0,
+    "falla": "ranura sin ejecución exitosa dentro del plazo",
+    "objetivo": "disponibilidad >= 95% (OC-3 y Sello TDL)"
+  },
+  "ventanas": {
+    "e1": {
+      "inicio": "2026-11-11T13:00:00Z",
+      "fin": "2026-11-14T00:00:00Z",
+      "horas_observadas": 59.0,
+      "ejecuciones": 4,
+      "ejecuciones_exitosas": 4,
+      "tasa_exito_ejecucion": 1.0,
+      "ranuras_medibles": 3,
+      "ranuras_atendidas": 3,
+      "cumplimiento_ranuras": 1.0,
+      "fallas": 0,
+      "horas_caidas": 0,
+      "mtbf_h": null,
+      "mttr_h": null,
+      "disponibilidad": 1.0,
+      "cumple_objetivo": true,
+      "latencia_mediana_h": 7.12,
+      "latencia_max_h": 7.57
+    },
+    "completa": {
+      "inicio": "2026-11-11T13:00:00Z",
+      "fin": "2026-12-04T00:37:12Z",
+      "horas_observadas": 539.62,
+      "ejecuciones": 25,
+      "ejecuciones_exitosas": 25,
+      "tasa_exito_ejecucion": 1.0,
+      "ranuras_medibles": 23,
+      "ranuras_atendidas": 22,
+      "cumplimiento_ranuras": 0.9565,
+      "fallas": 1,
+      "horas_caidas": 2.45,
+      "mtbf_h": 537.17,
+      "mttr_h": 2.45,
+      "disponibilidad": 0.9955,
+      "cumple_objetivo": true,
+      "latencia_mediana_h": 8.04,
+      "latencia_max_h": 22.49
+    },
+    "ultimos_14_dias": {
+      "inicio": "2026-11-20T00:37:12Z",
+      "fin": "2026-12-04T00:37:12Z",
+      "horas_observadas": 336.0,
+      "ejecuciones": 14,
+      "ejecuciones_exitosas": 14,
+      "tasa_exito_ejecucion": 1.0,
+      "ranuras_medibles": 14,
+      "ranuras_atendidas": 13,
+      "cumplimiento_ranuras": 0.9286,
+      "fallas": 1,
+      "horas_caidas": 2.45,
+      "mtbf_h": 333.55,
+      "mttr_h": 2.45,
+      "disponibilidad": 0.9927,
+      "cumple_objetivo": true,
+      "latencia_mediana_h": 8.75,
+      "latencia_max_h": 22.49
+    }
+  },
+  "fallas": [
+    {
+      "ranura": "2026-12-02T13:00Z",
+      "caida_desde": "2026-12-03T13:00Z",
+      "caida_hasta": "2026-12-03T15:26Z"
+    }
+  ],
+  "ranuras": [
+    {
+      "ranura": "2026-11-10",
+      "estado": "atendida",
+      "latencia_h": 7.12
+    },
+    {
+      "ranura": "2026-11-11",
+      "estado": "atendida",
+      "latencia_h": 6.94
+    },
+    {
+      "ranura": "2026-11-12",
+      "estado": "atendida",
+      "latencia_h": 7.57
+    },
+    {
+      "ranura": "2026-11-13",
+      "estado": "atendida",
+      "latencia_h": 7.2
+    },
+    {
+      "ranura": "2026-11-14",
+      "estado": "atendida",
+      "latencia_h": 5.61
+    },
+    {
+      "ranura": "2026-11-15",
+      "estado": "atendida",
+      "latencia_h": 6.2
+    },
+    {
+      "ranura": "2026-11-16",
+      "estado": "atendida",
+      "latencia_h": 9.68
+    },
+    {
+      "ranura": "2026-11-17",
+      "estado": "atendida",
+      "latencia_h": 8.46
+    },
+    {
+      "ranura": "2026-11-18",
+      "estado": "atendida",
+      "latencia_h": 8.02
+    },
+    {
+      "ranura": "2026-11-19",
+      "estado": "atendida",
+      "latencia_h": 8.1
+    },
+    {
+      "ranura": "2026-11-20",
+      "estado": "atendida",
+      "latencia_h": 7.87
+    },
+    {
+      "ranura": "2026-11-21",
+      "estado": "atendida",
+      "latencia_h": 6.9
+    },
+    {
+      "ranura": "2026-11-22",
+      "estado": "atendida",
+      "latencia_h": 7.07
+    },
+    {
+      "ranura": "2026-11-23",
+      "estado": "atendida",
+      "latencia_h": 11.5
+    },
+    {
+      "ranura": "2026-11-24",
+      "estado": "atendida",
+      "latencia_h": 9.86
+    },
+    {
+      "ranura": "2026-11-25",
+      "estado": "atendida",
+      "latencia_h": 9.07
+    },
+    {
+      "ranura": "2026-11-26",
+      "estado": "atendida",
+      "latencia_h": 9.04
+    },
+    {
+      "ranura": "2026-11-27",
+      "estado": "atendida",
+      "latencia_h": 8.75
+    },
+    {
+      "ranura": "2026-11-28",
+      "estado": "atendida",
+      "latencia_h": 7.67
+    },
+    {
+      "ranura": "2026-11-29",
+      "estado": "atendida",
+      "latencia_h": 8.06
+    },
+    {
+      "ranura": "2026-11-30",
+      "estado": "atendida",
+      "latencia_h": 14.4
+    },
+    {
+      "ranura": "2026-12-01",
+      "estado": "atendida",
+      "latencia_h": 22.49
+    },
+    {
+      "ranura": "2026-12-02",
+      "estado": "falla",
+      "latencia_h": null
+    },
+    {
+      "ranura": "2026-12-03",
+      "estado": "atendida",
+      "latencia_h": 2.45
+    }
+  ]
+}

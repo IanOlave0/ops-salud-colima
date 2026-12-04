@@ -1,31 +1,137 @@
-name: Pruebas
+name: Integración continua
+
+# Puerta 2 del proyecto (plan SQA §6): en cada push y en cada PR corren el linter,
+# las pruebas con cobertura mínima, la puerta de calidad de datos y la búsqueda
+# de secretos y vulnerabilidades. Si un job falla, el cambio no se integra.
 
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  COBERTURA_MINIMA: "60"
+  COMPLETITUD_MINIMA: "0.95"
+  GITLEAKS_VERSION: "8.30.1"
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
 jobs:
-  unittest:
+  linter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ruff
+        run: |
+          pip install "ruff>=0.8,<1"
+          ruff check src tests --output-format github
+
+  pruebas:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Python 3.12
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
+      - name: Dependencias
+        run: pip install -r requirements-dev.txt
+      - name: Pruebas offline con cobertura
+        run: coverage run --source=src -m unittest discover -s tests -v
+      - name: Cobertura mínima
+        run: |
+          coverage report --fail-under="$COBERTURA_MINIMA" | tee cobertura.txt
+          {
+            echo "### Cobertura de pruebas (mínimo $COBERTURA_MINIMA %)"
+            echo '```'
+            tail -n 3 cobertura.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Dependencias de Python
+  puerta-datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dependencias
         run: pip install -r requirements-e3.txt
+      - name: Bronce sintético reproducible (semilla 42)
+        run: |
+          python src/generar_sintetico.py --seed 42
+          git diff --exit-code datos_crudos/inventario_turno_sintetico.csv datos_crudos/_reporte_sintetico.json
+      - name: Puerta de validación Bronce → Plata (E1)
+        run: |
+          python src/preprocesar_inventario.py --input datos_crudos/inventario_turno_sintetico.csv
+          python src/integrar_publicos.py
+      - name: Fuente geoespacial (E2) y mapa multivariado (E3)
+        run: |
+          python src/e2/ejecutar_e2.py
+          python src/e3/multivariado.py
+      - name: Dataset publicado igual a su manifiesto
+        run: python src/e3/publicar_dataset.py --verificar
+      - name: Calidad de datos Oro (ISO/IEC 25012)
+        run: python src/calidad/iso25012.py --minimo-completitud "$COMPLETITUD_MINIMA" --salida iso25012.json
+      - name: Resumen de la puerta
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          print("### Puerta de calidad de datos\n")
+          for p in sorted(pathlib.Path("cuarentena").glob("*/_reporte.json")):
+              r = json.loads(p.read_text(encoding="utf-8"))
+              motivos = (r.get("cuarentena") or {}).get("motivos", {})
+              print(f"- `{p.parent.name}`: {r.get('filas_cuarentena')} registros en cuarentena"
+                    f"{' · motivos: ' + str(motivos) if motivos else ''}")
+          q = pathlib.Path("iso25012.json")
+          if q.exists():
+              c = json.loads(q.read_text(encoding="utf-8"))["caracteristicas"]
+              print(f"- Completitud Oro por tabla: {c['completitud']['celdas']}")
+              print(f"- Reglas de consistencia cumplidas: {c['consistencia']['reglas_cumplidas']}"
+                    f"/{c['consistencia']['reglas_totales']}")
+          PY
+      - name: Guardar medición
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: puerta-datos
+          path: |
+            iso25012.json
+            cuarentena/*/_reporte.json
+          if-no-files-found: ignore
 
-      - name: Pruebas offline
-        run: python -m unittest discover -s tests -v
+  seguridad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # gitleaks revisa todo el historial, no sólo el último commit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Secretos en el historial (gitleaks)
+        run: |
+          curl -sSL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar xzf gitleaks.tar.gz gitleaks
+          ./gitleaks git . --redact --exit-code 1 -v
+      - name: Vulnerabilidades de dependencias (pip-audit)
+        run: |
+          pip install "pip-audit>=2.7,<3"
+          pip-audit -r requirements-e3.txt

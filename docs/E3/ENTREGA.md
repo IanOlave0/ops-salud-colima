@@ -203,3 +203,15 @@ versionados en el repositorio.
 - [ ] Revisión de Carlos del PR de cierre.
 - [ ] Merge y tag `e3`.
 - [ ] Registro en el formulario oficial.
+
+## Anexo · Calidad en Sistemas de Información (U4, temas 4.3 a 4.7)
+
+Agregado el 3 de diciembre de 2026 (rama `feature/calidad-ian`).
+
+| Criterio de la rúbrica | Evidencia | Nota del equipo |
+|---|---|---|
+| Cierre de auditoría (30) | [`calidad/cierre-auditoria.md`](calidad/cierre-auditoria.md) | 0 críticos; 7 cerrados, 2 parciales, 2 abiertos con plan |
+| Modelos de proceso (25) | [`calidad/modelos-proceso.md`](calidad/modelos-proceso.md) | MoProSoft por proceso y 15 áreas de CMMI V3.0 con brechas; tabla de ISO 9001, MoProSoft, SPICE, CMMI y PSP/TSP |
+| Retrospectiva PSP (25) | [`calidad/retrospectiva-psp.md`](calidad/retrospectiva-psp.md), `calidad/resumen_psp.md` | Con nuestros registros. El tiempo de E1 a E3 es reconstruido desde Git (cota inferior) y no hay estimaciones |
+| Tendencias (10) | [`calidad/tendencias.md`](calidad/tendencias.md) | Observabilidad de datos aplicada al observatorio, con propuesta para E4 |
+| Solicitud del Sello TDL | [`calidad/sello-tdl.md`](calidad/sello-tdl.md) | Los seis criterios con evidencia y sus salvedades |

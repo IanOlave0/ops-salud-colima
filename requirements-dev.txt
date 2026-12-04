@@ -1,0 +1,5 @@
+# Herramientas de calidad (plan SQA §4). Se instalan en CI junto con requirements-e3.txt.
+-r requirements-e3.txt
+ruff>=0.8,<1
+coverage>=7.6,<8
+pip-audit>=2.7,<3
