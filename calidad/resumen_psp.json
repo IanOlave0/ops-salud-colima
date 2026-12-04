@@ -1,0 +1,436 @@
+{
+  "metodo": {
+    "reconstruccion": "Sesiones de commits con huecos < 90 min; 30 min previos al primer commit de cada sesion. Cota inferior.",
+    "yield": "defectos eliminados antes de pruebas (planeacion, diseno, codigo, revision) / total",
+    "estimaciones": "no medible: no se registraron estimaciones de tiempo antes de cada entrega"
+  },
+  "personas": {
+    "carlos": {
+      "e0": {
+        "minutos": 330,
+        "horas": 5.5,
+        "pct_reconstruido": 0.0,
+        "minutos_por_fase": {
+          "planeacion": 120,
+          "diseno": 0,
+          "codigo": 0,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 210,
+          "entorno": 0
+        },
+        "pct_por_fase": {
+          "planeacion": 0.364,
+          "diseno": 0.0,
+          "codigo": 0.0,
+          "revision": 0.0,
+          "pruebas": 0.0,
+          "documentacion": 0.636,
+          "entorno": 0.0
+        },
+        "defectos": 3,
+        "defectos_por_hora": 0.55,
+        "defectos_introducidos_por_fase": {
+          "planeacion": 1,
+          "diseno": 0,
+          "codigo": 0,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 2,
+          "entorno": 0
+        },
+        "defectos_eliminados_por_fase": {
+          "planeacion": 1,
+          "diseno": 0,
+          "codigo": 0,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 2,
+          "entorno": 0
+        },
+        "yield_antes_de_pruebas": 0.333,
+        "defectos_con_minutos": 3,
+        "minutos_correccion_total": 45,
+        "minutos_correccion_medio": 15.0,
+        "defectos_por_tipo": {
+          "datos": 1,
+          "documentacion": 2
+        },
+        "defectos_inducidos_por_correccion": 0
+      },
+      "e1": {
+        "minutos": 30,
+        "horas": 0.5,
+        "pct_reconstruido": 1.0,
+        "minutos_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 30,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "pct_por_fase": {
+          "planeacion": 0.0,
+          "diseno": 0.0,
+          "codigo": 1.0,
+          "revision": 0.0,
+          "pruebas": 0.0,
+          "documentacion": 0.0,
+          "entorno": 0.0
+        },
+        "defectos": 3,
+        "defectos_por_hora": 6.0,
+        "defectos_introducidos_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 3,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "defectos_eliminados_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 0,
+          "revision": 3,
+          "pruebas": 0,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "yield_antes_de_pruebas": 1.0,
+        "defectos_con_minutos": 0,
+        "minutos_correccion_total": 0,
+        "minutos_correccion_medio": null,
+        "defectos_por_tipo": {
+          "asignacion": 1,
+          "funcion": 2
+        },
+        "defectos_inducidos_por_correccion": 0
+      },
+      "e2": {
+        "minutos": 37,
+        "horas": 0.62,
+        "pct_reconstruido": 1.0,
+        "minutos_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 34,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 3,
+          "entorno": 0
+        },
+        "pct_por_fase": {
+          "planeacion": 0.0,
+          "diseno": 0.0,
+          "codigo": 0.919,
+          "revision": 0.0,
+          "pruebas": 0.0,
+          "documentacion": 0.081,
+          "entorno": 0.0
+        },
+        "defectos": 4,
+        "defectos_por_hora": 6.49,
+        "defectos_introducidos_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 4,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "defectos_eliminados_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 0,
+          "revision": 4,
+          "pruebas": 0,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "yield_antes_de_pruebas": 1.0,
+        "defectos_con_minutos": 0,
+        "minutos_correccion_total": 0,
+        "minutos_correccion_medio": null,
+        "defectos_por_tipo": {
+          "datos": 2,
+          "funcion": 2
+        },
+        "defectos_inducidos_por_correccion": 0
+      },
+      "e3": {
+        "minutos": 135,
+        "horas": 2.25,
+        "pct_reconstruido": 1.0,
+        "minutos_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 30,
+          "revision": 0,
+          "pruebas": 30,
+          "documentacion": 4,
+          "entorno": 71
+        },
+        "pct_por_fase": {
+          "planeacion": 0.0,
+          "diseno": 0.0,
+          "codigo": 0.222,
+          "revision": 0.0,
+          "pruebas": 0.222,
+          "documentacion": 0.03,
+          "entorno": 0.526
+        },
+        "defectos": 10,
+        "defectos_por_hora": 4.44,
+        "defectos_introducidos_por_fase": {
+          "planeacion": 0,
+          "diseno": 2,
+          "codigo": 4,
+          "revision": 0,
+          "pruebas": 1,
+          "documentacion": 3,
+          "entorno": 0
+        },
+        "defectos_eliminados_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 0,
+          "revision": 10,
+          "pruebas": 0,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "yield_antes_de_pruebas": 1.0,
+        "defectos_con_minutos": 0,
+        "minutos_correccion_total": 0,
+        "minutos_correccion_medio": null,
+        "defectos_por_tipo": {
+          "documentacion": 4,
+          "funcion": 3,
+          "interfaz": 1,
+          "verificacion": 2
+        },
+        "defectos_inducidos_por_correccion": 0
+      }
+    },
+    "ian": {
+      "e0": {
+        "minutos": 330,
+        "horas": 5.5,
+        "pct_reconstruido": 0.0,
+        "minutos_por_fase": {
+          "planeacion": 70,
+          "diseno": 0,
+          "codigo": 175,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 50,
+          "entorno": 35
+        },
+        "pct_por_fase": {
+          "planeacion": 0.212,
+          "diseno": 0.0,
+          "codigo": 0.53,
+          "revision": 0.0,
+          "pruebas": 0.0,
+          "documentacion": 0.152,
+          "entorno": 0.106
+        },
+        "defectos": 7,
+        "defectos_por_hora": 1.27,
+        "defectos_introducidos_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 7,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "defectos_eliminados_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 0,
+          "revision": 0,
+          "pruebas": 7,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "yield_antes_de_pruebas": 0.0,
+        "defectos_con_minutos": 7,
+        "minutos_correccion_total": 85,
+        "minutos_correccion_medio": 12.1,
+        "defectos_por_tipo": {
+          "asignacion": 1,
+          "datos": 2,
+          "funcion": 3,
+          "sistema": 1
+        },
+        "defectos_inducidos_por_correccion": 0
+      },
+      "e1": {
+        "minutos": 30,
+        "horas": 0.5,
+        "pct_reconstruido": 1.0,
+        "minutos_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 30,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "pct_por_fase": {
+          "planeacion": 0.0,
+          "diseno": 0.0,
+          "codigo": 1.0,
+          "revision": 0.0,
+          "pruebas": 0.0,
+          "documentacion": 0.0,
+          "entorno": 0.0
+        },
+        "defectos": 0,
+        "defectos_por_hora": 0.0,
+        "defectos_introducidos_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 0,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "defectos_eliminados_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 0,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "yield_antes_de_pruebas": null,
+        "defectos_con_minutos": 0,
+        "minutos_correccion_total": 0,
+        "minutos_correccion_medio": null,
+        "defectos_por_tipo": {},
+        "defectos_inducidos_por_correccion": 0
+      },
+      "e2": {
+        "minutos": 90,
+        "horas": 1.5,
+        "pct_reconstruido": 1.0,
+        "minutos_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 30,
+          "revision": 0,
+          "pruebas": 26,
+          "documentacion": 34,
+          "entorno": 0
+        },
+        "pct_por_fase": {
+          "planeacion": 0.0,
+          "diseno": 0.0,
+          "codigo": 0.333,
+          "revision": 0.0,
+          "pruebas": 0.289,
+          "documentacion": 0.378,
+          "entorno": 0.0
+        },
+        "defectos": 5,
+        "defectos_por_hora": 3.33,
+        "defectos_introducidos_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 5,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "defectos_eliminados_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 0,
+          "revision": 5,
+          "pruebas": 0,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "yield_antes_de_pruebas": 1.0,
+        "defectos_con_minutos": 5,
+        "minutos_correccion_total": 26,
+        "minutos_correccion_medio": 5.2,
+        "defectos_por_tipo": {
+          "datos": 1,
+          "funcion": 1,
+          "verificacion": 3
+        },
+        "defectos_inducidos_por_correccion": 0
+      },
+      "e3": {
+        "minutos": 199,
+        "horas": 3.32,
+        "pct_reconstruido": 1.0,
+        "minutos_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 80,
+          "revision": 0,
+          "pruebas": 7,
+          "documentacion": 112,
+          "entorno": 0
+        },
+        "pct_por_fase": {
+          "planeacion": 0.0,
+          "diseno": 0.0,
+          "codigo": 0.402,
+          "revision": 0.0,
+          "pruebas": 0.035,
+          "documentacion": 0.563,
+          "entorno": 0.0
+        },
+        "defectos": 9,
+        "defectos_por_hora": 2.71,
+        "defectos_introducidos_por_fase": {
+          "planeacion": 0,
+          "diseno": 1,
+          "codigo": 8,
+          "revision": 0,
+          "pruebas": 0,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "defectos_eliminados_por_fase": {
+          "planeacion": 0,
+          "diseno": 0,
+          "codigo": 0,
+          "revision": 0,
+          "pruebas": 9,
+          "documentacion": 0,
+          "entorno": 0
+        },
+        "yield_antes_de_pruebas": 0.0,
+        "defectos_con_minutos": 5,
+        "minutos_correccion_total": 38,
+        "minutos_correccion_medio": 7.6,
+        "defectos_por_tipo": {
+          "asignacion": 1,
+          "documentacion": 1,
+          "entorno": 1,
+          "funcion": 3,
+          "interfaz": 1,
+          "sistema": 1,
+          "verificacion": 1
+        },
+        "defectos_inducidos_por_correccion": 1
+      }
+    }
+  }
+}

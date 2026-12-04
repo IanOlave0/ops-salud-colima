@@ -1,4 +1,21 @@
-fecha,numero,tipo,fase_inyeccion,fase_remocion,tiempo_fix,descripcion
-2026-11-09,1,10,Documentación,Documentación,20,Los archivos analisis-etico.md y plan-datos.md no coincidían con las fuentes reales de la propuesta
-2026-11-09,2,10,Documentación,Documentación,10,El nombre del archivo de calidad no era consistente con el de Ian (tiempo-ian.csv)
-2026-11-09,3,70,Análisis,Análisis,15,Faltaba confirmar si los scripts extract_dengue.py y extract_clima.py ya existían
+numero,fecha,tipo,fase_introducido,fase_eliminado,minutos_correccion,defecto_origen,descripcion,entrega,origen,evidencia
+1,2026-11-09,documentacion,documentacion,documentacion,20,,Los archivos analisis-etico.md y plan-datos.md no coincidían con las fuentes reales de la propuesta,e0,declarado,
+2,2026-11-09,documentacion,documentacion,documentacion,10,,El nombre del archivo de calidad no era consistente con el de Ian (tiempo-ian.csv),e0,declarado,
+3,2026-11-09,datos,planeacion,planeacion,15,,Faltaba confirmar si los scripts extract_dengue.py y extract_clima.py ya existían,e0,declarado,
+4,2026-11-13,funcion,codigo,revision,,,La validacion de unicidad se hacia fila por fila y no cumplia el contrato. Detectado en la revision del prototipo; corregido en el hibrido 26823f0,e1,reconstruido_git,6bd4b2f
+5,2026-11-13,funcion,codigo,revision,,,El CSV se escribia antes de la validacion final. Corregido en el hibrido 26823f0,e1,reconstruido_git,6bd4b2f
+6,2026-11-13,asignacion,codigo,revision,,,Las banderas de imputacion se calculaban despues de imputar. Corregido en el hibrido 26823f0,e1,reconstruido_git,6bd4b2f
+7,2026-11-23,datos,codigo,revision,,,Conteos de farmacias incompletos por zona. Corregido en bbbd944,e2,reconstruido_git,3056ebb
+8,2026-11-23,datos,codigo,revision,,,Duplicados en la integracion por zona y actividad. Corregido en bbbd944,e2,reconstruido_git,3056ebb
+9,2026-11-23,funcion,codigo,revision,,,Casos de geometrias no validados. Corregido en bbbd944,e2,reconstruido_git,3056ebb
+10,2026-11-23,funcion,codigo,revision,,,Linaje incompleto hacia la fuente. Corregido en bbbd944,e2,reconstruido_git,3056ebb
+11,2026-12-02,documentacion,documentacion,revision,,,docs/E3/datasheet.md quedo vacio (0 bytes) en el commit. Revision del PR #2,e3,reconstruido_git,0f8bf31
+12,2026-12-02,funcion,diseno,revision,,,Faltaba la tasa de falsos positivos de atipico_consumo acordada en el contrato. Revision del PR #2,e3,reconstruido_git,0f8bf31
+13,2026-12-02,verificacion,codigo,revision,,,"Si una semilla fallaba, el script la saltaba sin avisar y promediaba las demas. Revision del PR #2",e3,reconstruido_git,0f8bf31
+14,2026-12-02,funcion,diseno,revision,,,"Solo se guardaban promedios, sin resultados por semilla ni promedio de validacion. Revision del PR #2",e3,reconstruido_git,0f8bf31
+15,2026-12-02,funcion,codigo,revision,,,La verdad de atipicos usaba pacientes > verdad*2 en lugar de la comparacion exacta. Revision del PR #2,e3,reconstruido_git,0f8bf31
+16,2026-12-02,interfaz,codigo,revision,,,Nombre de la salida distinto al acordado (docs/E3/errores/<version>.json). Revision del PR #2,e3,reconstruido_git,0f8bf31
+17,2026-12-02,documentacion,codigo,revision,,,Comentario incorrecto en test_atipicos y falta de docstring en evaluar_errores.py. Revision del PR #2,e3,reconstruido_git,0f8bf31
+18,2026-12-02,verificacion,pruebas,revision,,,Las metricas de 'e2' y de la version optimizada se corrieron con el codigo actual en ambos casos y salian identicas. Las regenero Ian con un worktree del tag e2 en b4fa4bb,e3,reconstruido_git,687cf36
+19,2026-12-02,documentacion,documentacion,revision,,,El datasheet decia que el DENUE vino del API (fue la descarga masiva). Corregido por Ian en d118f4b,e3,reconstruido_git,0f8bf31
+20,2026-12-02,documentacion,documentacion,revision,,,El datasheet no distinguia la semilla 42 (dataset) de las 43 a 47 (evaluacion). Corregido por Ian en d118f4b,e3,reconstruido_git,0f8bf31
