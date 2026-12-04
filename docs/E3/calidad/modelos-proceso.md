@@ -18,7 +18,7 @@ categorías. La capacidad de cada proceso se evalúa de 0 a 5: 0 incompleto,
 | Gestión | Gestión de Recursos: conocimiento | 2 | Todo el conocimiento está versionado: docs, relatorías, diccionarios, PSP | Un índice único de la documentación |
 | Gestión | Gestión de Recursos: humanos e infraestructura | 1 | Roles en el plan SQA; infraestructura gratuita (GitHub, Actions) | Asignar roles por entrega desde el inicio, no después |
 | Operación | Administración de Proyectos Específicos | 1 | Hubo un plan de trabajo de E2 (documento local, no versionado) y el cronograma de la guía | Estimar tiempo antes de cada entrega y comparar con lo real (PSP); seguimiento semanal escrito |
-| Operación | Desarrollo y Mantenimiento de Software | 1 (con prácticas de 2) | Requerimientos, pruebas automáticas (155), CI, ramas y PR, control de versiones, cuarentena | Revisiones de PR obligatorias (sólo 2 de 6 PR tuvieron revisión) y requerimientos **antes** de construir |
+| Operación | Desarrollo y Mantenimiento de Software | 1 (con prácticas de 2) | Requerimientos, pruebas automáticas (157), CI, ramas y PR, control de versiones, cuarentena | Revisiones de PR obligatorias (sólo 2 de 6 PR tuvieron revisión) y requerimientos **antes** de construir |
 
 **Lectura.** Operación es la categoría más fuerte porque el trabajo técnico está
 bien probado. Gestión y Alta Dirección son débiles: planeamos poco y medimos el
@@ -37,7 +37,7 @@ directo a un observatorio.
 | Desarrollo y Gestión de Requisitos (RDM) | 1 | `requerimientos.md` con comprobación por requisito | Escribirlos antes y rastrear cambios |
 | Solución Técnica (TS) | 2 | Diseño documentado por entrega (`docs/E1/limpieza.md`, `integracion.md`, `multivariado.md`) | Comparar alternativas de diseño por escrito |
 | Integración del Producto (PI) | 2 | Pipeline Bronce → Plata → Oro integrado y probado en CI | — |
-| Verificación y Validación (VV) | 2 | 155 pruebas, cobertura 68 %, puerta de datos, auditoría de exactitud | Validación con el cliente real (sin datos autorizados) |
+| Verificación y Validación (VV) | 2 | 157 pruebas, cobertura 68 %, puerta de datos, auditoría de exactitud | Validación con el cliente real (sin datos autorizados) |
 | Revisiones por Pares (PR) | 1 | 2 de 6 PR con revisión registrada | Revisión obligatoria (AI-11) |
 | Gestión de la Configuración (CM) | 2 | Git, etiquetas por entrega, manifiesto SHA-256 del dataset | Proteger `main` (AI-02) |
 | Aseguramiento de Calidad del Proceso (PQA) | 1 | Auditoría interna (no independiente) | Auditoría por alguien externo al equipo |
