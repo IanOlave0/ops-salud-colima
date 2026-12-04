@@ -116,3 +116,16 @@ merge.
 - [x] Ficha técnica y relatoría.
 - [ ] Tag `e1` reubicado al commit final de la entrega.
 - [ ] Enlace registrado en el formulario oficial.
+
+## Anexo · Calidad en Sistemas de Información (U3)
+
+Agregado el 3 de diciembre de 2026, **después** del tag `e1`. En la fecha de E1 estos
+entregables no existían (hallazgo AI-01 de la auditoría interna).
+
+| Criterio de la rúbrica | Evidencia | Nota del equipo |
+|---|---|---|
+| Fiabilidad y disponibilidad (25) | [`calidad/fiabilidad.md`](calidad/fiabilidad.md), bitácora `calidad/bitacora_captura.json`, `src/calidad/fiabilidad.py` | Medido con la bitácora real. En la ventana de E1 (10 al 13 de nov.) hay 3 ranuras sin fallas: A = 100 %, MTBF no calculable. Periodo completo: A = 99.6 %, MTBF 537 h, MTTR 2.45 h |
+| Seguridad (15) | [`calidad/seguridad.md`](calidad/seguridad.md), `calidad/seguridad/`, [`calidad/respaldo.json`](calidad/respaldo.json) | gitleaks 0 hallazgos, pip-audit 0 vulnerabilidades, sin tokens propios, respaldo de Bronce restaurado 9 / 9 |
+| Requerimientos (10) | [`calidad/requerimientos.md`](calidad/requerimientos.md) | 25 requerimientos, cada uno con su comprobación; 24 se comprueban de forma automática |
+| Plan SQA (25) | [`calidad/plan-sqa.md`](calidad/plan-sqa.md) | Estructura IEEE 730, adaptado al proyecto; marca qué existía antes y qué es nuevo |
+| Integración continua (15) | `.github/workflows/pruebas.yml`, `ruff.toml` | Cuatro jobs en cada push: linter, pruebas con cobertura ≥ 60 %, puerta de datos y seguridad |

@@ -1,0 +1,24 @@
+{
+  "fecha": "2026-12-04T00:43:24Z",
+  "respaldo": "origin/main",
+  "commit_restaurado": "6c1a6b62cbdb75567b72aa448f4bc4f2ff5fe14c",
+  "referencia_local": "main",
+  "commit_referencia": "6c1a6b62cbdb75567b72aa448f4bc4f2ff5fe14c",
+  "archivos": 9,
+  "coinciden": 9,
+  "faltan": [],
+  "sobran": [],
+  "distintos": [],
+  "resultado": "ok",
+  "hashes": {
+    "datos_crudos/_reporte_dengue.json": "b3aa773bea384a0a4acd65702deccbfbb91853e7cce746b62e83643fa2c528da",
+    "datos_crudos/_reporte_sintetico.json": "52ea26db1361d801cc6e2b6913d80aefea092035f7add724ff16dd87c8e1a4e1",
+    "datos_crudos/clima_ciudades_semanal.csv": "7b640734f06b4da6ff66c7d704b4fe627c4d3ddfa7c9096c824f0972e3066b6c",
+    "datos_crudos/dengue_estados_semanal.csv": "3c69824175fa18d0f84cf419949b65a12fb7161ae14b352de6e6897015b37805",
+    "datos_crudos/e2/denue_cuantificar_zona.csv": "e3216bdf3ae50b40503bf2c32c89e858fcd6e9dca4f0d7acb79478c0ce8978ed",
+    "datos_crudos/e2/denue_snapshot.json": "9461fc3b00661099fcc810e960188639a9d8df0b58f5d692a02389aec6b9ed4e",
+    "datos_crudos/e2/marco_geoestadistico_zonas.geojson": "6482d345e16ecd9f993043e462d0a3d82226d87b6274a90ecb53061893a3e881",
+    "datos_crudos/e2/marco_snapshot.json": "e029615a0f70771bc6f7d6f61a1fd89aaf40dd5ec5d8835345d1133444fa97e8",
+    "datos_crudos/inventario_turno_sintetico.csv": "42a410e47814903be196e7f1f2a658cb6fee7bb0b0e60b9010a18cbc85751aac"
+  }
+}

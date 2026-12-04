@@ -38,6 +38,7 @@ import sys
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 BITACORA = Path("calidad/bitacora_captura.json")
@@ -63,6 +64,15 @@ class Ejecucion:
     @property
     def exitosa(self) -> bool:
         return self.conclusion == "success"
+
+
+def _horas(delta: timedelta) -> float:
+    return delta.total_seconds() / 3600
+
+
+def _div(a: float, b: float, decimales: int) -> float | None:
+    """a / b redondeado, o None si b es cero (p. ej. MTBF sin fallas)."""
+    return round(a / b, decimales) if b else None
 
 
 def descargar(limite: int = 500) -> dict[str, Any]:
@@ -130,12 +140,9 @@ def resumir(evaluacion: dict[str, Any], ejecuciones: list[Ejecucion],
     atender alguna ranura de la ventana (desde 24 h antes de su inicio), o
     todas hasta ``fin`` si ``todas_las_ejecuciones`` es verdadero.
     """
-    observado = (fin - inicio).total_seconds() / 3600
-    caido = 0.0
-    for a, b in evaluacion["caidas"]:
-        a, b = max(a, inicio), min(b, fin)
-        if b > a:
-            caido += (b - a).total_seconds() / 3600
+    observado = _horas(fin - inicio)
+    caido = sum(_horas(min(b, fin) - max(a, inicio)) for a, b in evaluacion["caidas"]
+                if min(b, fin) > max(a, inicio))
     fallas = sum(1 for d in evaluacion["detalle"] if d["estado"] == "falla"
                  and inicio <= d["caida_desde"] <= fin)
     medibles = [d for d in evaluacion["detalle"] if d["estado"] != "en_plazo"
@@ -143,29 +150,28 @@ def resumir(evaluacion: dict[str, Any], ejecuciones: list[Ejecucion],
     atendidas = [d for d in medibles if d["estado"] == "atendida"]
     terminadas = [e for e in ejecuciones if e.inicio <= fin
                   and (todas_las_ejecuciones or e.inicio >= inicio - PLAZO)]
+    exitosas = sum(e.exitosa for e in terminadas)
     arriba = observado - caido
-    disponibilidad = arriba / observado if observado else None
-    latencias = sorted(d["latencia_h"] for d in atendidas)
+    disponibilidad = _div(arriba, observado, 4)
+    latencias = [d["latencia_h"] for d in atendidas]
     return {
         "inicio": inicio.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "fin": fin.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "horas_observadas": round(observado, 2),
         "ejecuciones": len(terminadas),
-        "ejecuciones_exitosas": sum(e.exitosa for e in terminadas),
-        "tasa_exito_ejecucion": (round(sum(e.exitosa for e in terminadas) / len(terminadas), 4)
-                                 if terminadas else None),
+        "ejecuciones_exitosas": exitosas,
+        "tasa_exito_ejecucion": _div(exitosas, len(terminadas), 4),
         "ranuras_medibles": len(medibles),
         "ranuras_atendidas": len(atendidas),
-        "cumplimiento_ranuras": round(len(atendidas) / len(medibles), 4) if medibles else None,
+        "cumplimiento_ranuras": _div(len(atendidas), len(medibles), 4),
         "fallas": fallas,
         "horas_caidas": round(caido, 2),
-        "mtbf_h": round(arriba / fallas, 2) if fallas else None,
-        "mttr_h": round(caido / fallas, 2) if fallas else None,
-        "disponibilidad": round(disponibilidad, 4) if disponibilidad is not None else None,
-        "cumple_objetivo": (disponibilidad is not None
-                            and disponibilidad >= OBJETIVO_DISPONIBILIDAD),
-        "latencia_mediana_h": round(latencias[len(latencias) // 2], 2) if latencias else None,
-        "latencia_max_h": round(latencias[-1], 2) if latencias else None,
+        "mtbf_h": _div(arriba, fallas, 2),
+        "mttr_h": _div(caido, fallas, 2),
+        "disponibilidad": disponibilidad,
+        "cumple_objetivo": disponibilidad is not None and disponibilidad >= OBJETIVO_DISPONIBILIDAD,
+        "latencia_mediana_h": round(median(latencias), 2) if latencias else None,
+        "latencia_max_h": round(max(latencias), 2) if latencias else None,
     }
 
 

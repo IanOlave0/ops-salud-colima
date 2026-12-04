@@ -23,6 +23,7 @@ import argparse
 import json
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
@@ -143,116 +144,164 @@ def documentadas(columnas: list[str], textos: str) -> list[str]:
     return faltan
 
 
-def medir(raiz: Path = Path(".")) -> dict[str, Any]:
+@dataclass
+class Entradas:
+    """Tablas que se miden, cargadas una sola vez."""
+    raiz: Path
+    tablas: dict[str, pd.DataFrame]
+    plata_sem: pd.DataFrame | None
+    plata_inv: pd.DataFrame | None
+    bronce: pd.DataFrame
+    reporte_dengue: dict[str, Any]
+
+
+def _leer_si_existe(ruta: Path) -> pd.DataFrame | None:
+    return pd.read_csv(ruta) if ruta.exists() else None
+
+
+def cargar(raiz: Path = Path(".")) -> Entradas:
     tablas = {k: pd.read_csv(raiz / p, dtype={"zona_codigo": str})
               for k, p in ORO.items() if (raiz / p).exists()}
-    faltantes = [str(p) for k, p in ORO.items() if k not in tablas]
-    plata_sem = pd.read_csv(raiz / PLATA_SEMANAL) if (raiz / PLATA_SEMANAL).exists() else None
-    plata_inv = (pd.read_csv(raiz / PLATA_INVENTARIO)
-                 if (raiz / PLATA_INVENTARIO).exists() else None)
-    bronce = pd.read_csv(raiz / BRONCE_DENGUE)
-    rep = json.loads((raiz / REPORTE_DENGUE).read_text(encoding="utf-8"))
-    r: dict[str, Any] = {"tablas": {k: str(ORO[k]) for k in tablas},
-                         "tablas_faltantes": faltantes, "caracteristicas": {}}
-    c = r["caracteristicas"]
+    return Entradas(raiz, tablas, _leer_si_existe(raiz / PLATA_SEMANAL),
+                    _leer_si_existe(raiz / PLATA_INVENTARIO), pd.read_csv(raiz / BRONCE_DENGUE),
+                    json.loads((raiz / REPORTE_DENGUE).read_text(encoding="utf-8")))
 
-    # --- Inherentes ---------------------------------------------------------
-    c["exactitud"] = exactitud_auditoria(pd.read_csv(raiz / AUDITORIA), bronce)
-    if "semanal" in tablas:
-        c["exactitud"]["fidelidad_bronce_oro"] = fidelidad_bronce_oro(tablas["semanal"], bronce)
 
-    comp: dict[str, Any] = {"celdas": {k: completitud_celdas(d) for k, d in tablas.items()}}
-    if "semanal" in tablas:
-        comp["semanas_oro_vs_publicadas"] = _ratio(len(tablas["semanal"]),
-                                                   rep["semanas_publicadas"])
-        comp["semanas_con_clima_observado"] = round(float(tablas["semanal"]
-                                                          ["clima_disponible"].mean()), 4)
-    if "farmacias" in tablas:
+def _media(serie: pd.Series) -> float:
+    return round(float(serie.mean()), 4)
+
+
+def _exactitud(e: Entradas) -> dict[str, Any]:
+    r = exactitud_auditoria(pd.read_csv(e.raiz / AUDITORIA), e.bronce)
+    if "semanal" in e.tablas:
+        r["fidelidad_bronce_oro"] = fidelidad_bronce_oro(e.tablas["semanal"], e.bronce)
+    return r
+
+
+def _completitud(e: Entradas) -> dict[str, Any]:
+    t = e.tablas
+    comp: dict[str, Any] = {"celdas": {k: completitud_celdas(d) for k, d in t.items()}}
+    if "semanal" in t:
+        comp["semanas_oro_vs_publicadas"] = _ratio(len(t["semanal"]),
+                                                   e.reporte_dengue["semanas_publicadas"])
+        comp["semanas_con_clima_observado"] = _media(t["semanal"]["clima_disponible"])
+    if "farmacias" in t:
         comp["municipios_con_consulta_completa"] = _ratio(
-            int((tablas["farmacias"]["estado_query"] == "completo").sum()), MUNICIPIOS_COLIMA)
-    if plata_inv is not None:
-        celdas = 2 * len(plata_inv)
-        imputadas = int(plata_inv["imputado_consumo"].sum() + plata_inv["imputado_personal"].sum())
+            int((t["farmacias"]["estado_query"] == "completo").sum()), MUNICIPIOS_COLIMA)
+    if e.plata_inv is not None:
+        celdas = 2 * len(e.plata_inv)
+        imputadas = int(e.plata_inv["imputado_consumo"].sum()
+                        + e.plata_inv["imputado_personal"].sum())
         comp["inventario_sin_imputar"] = _ratio(celdas - imputadas, celdas)
     comp["oro_minima_celdas"] = min(comp["celdas"].values()) if comp["celdas"] else None
-    c["completitud"] = comp
+    return comp
 
-    reglas = reglas_consistencia(tablas, plata_sem, plata_inv)
-    c["consistencia"] = {"reglas": reglas,
-                         "reglas_cumplidas": sum(x["violaciones"] == 0 for x in reglas),
-                         "reglas_totales": len(reglas)}
 
+def _consistencia(e: Entradas) -> dict[str, Any]:
+    reglas = reglas_consistencia(e.tablas, e.plata_sem, e.plata_inv)
+    return {"reglas": reglas, "reglas_cumplidas": sum(x["violaciones"] == 0 for x in reglas),
+            "reglas_totales": len(reglas)}
+
+
+def _credibilidad(e: Entradas) -> dict[str, Any]:
     cred: dict[str, Any] = {}
-    if plata_sem is not None:
-        oficial = plata_sem["url"].astype(str).str.startswith("https://www.gob.mx/")
-        cred["semanal_con_documento_oficial"] = round(float(oficial.mean()), 4)
-    if "farmacias" in tablas:
-        f = tablas["farmacias"]
-        cred["farmacias_con_hash_de_fuente"] = round(float(
-            (f["denue_sha256"].notna() & f["marco_sha256"].notna()).mean()), 4)
-    if "multivariada" in tablas:
-        cred["multivariada_declarada_sintetica"] = round(float(
-            (tablas["multivariada"]["es_sintetico"] == 1).mean()), 4)
-    c["credibilidad"] = cred
+    if e.plata_sem is not None:
+        cred["semanal_con_documento_oficial"] = _media(
+            e.plata_sem["url"].astype(str).str.startswith("https://www.gob.mx/"))
+    if "farmacias" in e.tablas:
+        f = e.tablas["farmacias"]
+        cred["farmacias_con_hash_de_fuente"] = _media(f["denue_sha256"].notna()
+                                                      & f["marco_sha256"].notna())
+    if "multivariada" in e.tablas:
+        cred["multivariada_declarada_sintetica"] = _media(
+            e.tablas["multivariada"]["es_sintetico"] == 1)
+    return cred
 
-    act: dict[str, Any] = {"semanas_publicadas_por_dge": rep["semanas_publicadas"]}
-    if "semanal" in tablas:
-        act["ultima_semana_en_oro"] = int(tablas["semanal"]["semana"].max())
-    if plata_sem is not None:
-        act["ultima_extraccion_dengue"] = str(plata_sem["extraido_en_dengue"].max())
-    c["actualidad"] = act
 
-    # --- Inherentes y dependientes del sistema -----------------------------
-    texto_pii = [col for d in tablas.values() for col in d.columns if PII.search(col)]
-    c["conformidad"] = {"columnas_con_datos_personales": texto_pii,
-                        "cumple_lfpdppp": not texto_pii}
-    c["confidencialidad"] = {
-        "inventario_oro_100pct_sintetico": bool("multivariada" in tablas and
-                                                (tablas["multivariada"]["es_sintetico"] == 1).all()),
-        "plata_y_oro_fuera_de_git": True,  # verificado en .gitignore; ver iso25012.md
-    }
-    textos = "\n".join((raiz / p).read_text(encoding="utf-8")
-                       for p in DICCIONARIOS if (raiz / p).exists())
-    columnas = sorted({col for d in tablas.values() for col in d.columns})
+def _actualidad(e: Entradas) -> dict[str, Any]:
+    act: dict[str, Any] = {"semanas_publicadas_por_dge": e.reporte_dengue["semanas_publicadas"]}
+    if "semanal" in e.tablas:
+        act["ultima_semana_en_oro"] = int(e.tablas["semanal"]["semana"].max())
+    if e.plata_sem is not None:
+        act["ultima_extraccion_dengue"] = str(e.plata_sem["extraido_en_dengue"].max())
+    return act
+
+
+def _comprensibilidad(e: Entradas) -> dict[str, Any]:
+    textos = "\n".join((e.raiz / p).read_text(encoding="utf-8")
+                       for p in DICCIONARIOS if (e.raiz / p).exists())
+    columnas = sorted({col for d in e.tablas.values() for col in d.columns})
     sin_doc = documentadas(columnas, textos)
-    c["comprensibilidad"] = {"columnas_oro": len(columnas),
-                             "documentadas": len(columnas) - len(sin_doc),
-                             "proporcion": _ratio(len(columnas) - len(sin_doc), len(columnas)),
-                             "sin_documentar": sin_doc}
-    traz: dict[str, Any] = {}
-    if "semanal" in tablas and plata_sem is not None:
-        m = tablas["semanal"].merge(plata_sem[["anio", "semana", "url", "extraido_en_dengue"]],
-                                    on=["anio", "semana"], how="left")
-        traz["semanal_hasta_documento_y_fecha"] = round(float(
-            (m["url"].notna() & m["extraido_en_dengue"].notna()).mean()), 4)
-    if "farmacias" in tablas:
+    return {"columnas_oro": len(columnas), "documentadas": len(columnas) - len(sin_doc),
+            "proporcion": _ratio(len(columnas) - len(sin_doc), len(columnas)),
+            "sin_documentar": sin_doc}
+
+
+def _trazabilidad(e: Entradas) -> dict[str, Any]:
+    t, traz = e.tablas, {}
+    if "semanal" in t and e.plata_sem is not None:
+        m = t["semanal"].merge(e.plata_sem[["anio", "semana", "url", "extraido_en_dengue"]],
+                               on=["anio", "semana"], how="left")
+        traz["semanal_hasta_documento_y_fecha"] = _media(m["url"].notna()
+                                                         & m["extraido_en_dengue"].notna())
+    if "farmacias" in t:
         lin = ["denue_query_id", "denue_sha256", "denue_ingestado_en", "marco_sha256",
                "transformacion_version"]
-        traz["farmacias_con_linaje"] = round(float(tablas["farmacias"][lin].notna()
-                                                   .all(axis=1).mean()), 4)
-    if "multivariada" in tablas and plata_inv is not None:
-        sem = pd.to_datetime(plata_inv["fecha"]).dt.isocalendar()
-        claves = set(zip(plata_inv["insumo_id"], plata_inv["unidad_id"], plata_inv["turno"],
-                         sem["year"].astype(int), sem["week"].astype(int)))
-        mv = tablas["multivariada"]
+        traz["farmacias_con_linaje"] = _media(t["farmacias"][lin].notna().all(axis=1))
+    if "multivariada" in t and e.plata_inv is not None:
+        sem = pd.to_datetime(e.plata_inv["fecha"]).dt.isocalendar()
+        claves = set(zip(e.plata_inv["insumo_id"], e.plata_inv["unidad_id"],
+                         e.plata_inv["turno"], sem["year"].astype(int), sem["week"].astype(int)))
+        mv = t["multivariada"]
         traz["multivariada_hasta_plata"] = round(sum(
             k in claves for k in zip(mv["insumo_id"], mv["unidad_id"], mv["turno"],
                                      mv["anio"], mv["semana"])) / len(mv), 4)
-    c["trazabilidad"] = traz
-    c["eficiencia"] = {k: {"filas": int(len(d)), "bytes": (raiz / ORO[k]).stat().st_size,
-                           "bytes_por_fila": round((raiz / ORO[k]).stat().st_size / len(d), 1)}
-                       for k, d in tablas.items()}
-    c["portabilidad"] = {"formato": "CSV UTF-8 con encabezado",
-                         "tablas_legibles": len(tablas), "tablas": len(ORO)}
+    return traz
 
-    # --- Dependientes del sistema ------------------------------------------
-    if (raiz / FIABILIDAD).exists():
-        fia = json.loads((raiz / FIABILIDAD).read_text(encoding="utf-8"))
-        v = fia["ventanas"]["ultimos_14_dias"]
-        c["disponibilidad"] = {"fuente": str(FIABILIDAD), "corte": fia["corte"],
-                               "disponibilidad_14_dias": v["disponibilidad"],
-                               "cumplimiento_ranuras_14_dias": v["cumplimiento_ranuras"]}
-    return r
+
+def _disponibilidad(e: Entradas) -> dict[str, Any] | None:
+    if not (e.raiz / FIABILIDAD).exists():
+        return None
+    fia = json.loads((e.raiz / FIABILIDAD).read_text(encoding="utf-8"))
+    v = fia["ventanas"]["ultimos_14_dias"]
+    return {"fuente": str(FIABILIDAD), "corte": fia["corte"],
+            "disponibilidad_14_dias": v["disponibilidad"],
+            "cumplimiento_ranuras_14_dias": v["cumplimiento_ranuras"]}
+
+
+def medir(raiz: Path = Path(".")) -> dict[str, Any]:
+    e = cargar(raiz)
+    t = e.tablas
+    pii = [col for d in t.values() for col in d.columns if PII.search(col)]
+    c: dict[str, Any] = {
+        # Inherentes
+        "exactitud": _exactitud(e),
+        "completitud": _completitud(e),
+        "consistencia": _consistencia(e),
+        "credibilidad": _credibilidad(e),
+        "actualidad": _actualidad(e),
+        # Inherentes y dependientes del sistema
+        "conformidad": {"columnas_con_datos_personales": pii, "cumple_lfpdppp": not pii},
+        "confidencialidad": {
+            "inventario_oro_100pct_sintetico": bool(
+                "multivariada" in t and (t["multivariada"]["es_sintetico"] == 1).all()),
+            "plata_y_oro_fuera_de_git": True,  # verificado en .gitignore; ver iso25012.md
+        },
+        "comprensibilidad": _comprensibilidad(e),
+        "trazabilidad": _trazabilidad(e),
+        "eficiencia": {k: {"filas": int(len(d)), "bytes": (raiz / ORO[k]).stat().st_size,
+                           "bytes_por_fila": round((raiz / ORO[k]).stat().st_size / len(d), 1)}
+                       for k, d in t.items()},
+        "portabilidad": {"formato": "CSV UTF-8 con encabezado",
+                         "tablas_legibles": len(t), "tablas": len(ORO)},
+    }
+    # Dependiente del sistema
+    disp = _disponibilidad(e)
+    if disp is not None:
+        c["disponibilidad"] = disp
+    return {"tablas": {k: str(ORO[k]) for k in t},
+            "tablas_faltantes": [str(p) for k, p in ORO.items() if k not in t],
+            "caracteristicas": c}
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -2,7 +2,7 @@
 
 **Observatorio de presión operativa en salud de primer nivel — Colima**
 
-Repositorio del proyecto integrador. Entregas **E0–E2** publicadas (tags `e0`, `e1`, `e2`).
+Repositorio del proyecto integrador. Entregas **E0–E3** (tags `e0`, `e1`, `e2`; `e3` al cerrar los PR de E3).
 
 ---
 
@@ -34,7 +34,9 @@ and exogenous weather signals?
 ## Repo layout
 
 ```
-docs/E0..E2/        Fichas de entrega, métodos y relatorías
+docs/E0..E3/        Fichas de entrega, métodos y relatorías
+docs/E*/calidad/     Calidad: plan SQA, fiabilidad, seguridad, ISO 25010/25012, auditoría, PSP, Sello TDL
+src/calidad/        Medición de fiabilidad, calidad de datos Oro y prueba de respaldo
 src/                Extractores, generador sintético y pipelines E1
 src/e2/             Descarga DENUE/Marco e integración geoespacial
 tests/              Pruebas offline (unittest)
@@ -165,11 +167,28 @@ third-party values keep their source terms (`dataset/LICENSE.md`).
 
 ## Automation
 
-`.github/workflows/bronce.yml` runs daily at 13:00 UTC (07:00 America/Mexico_City), validates
-that both series have at least 36 periods, and commits new data.
+`.github/workflows/bronce.yml` runs daily at 13:17 UTC (07:17 America/Mexico_City) with a backup
+run at 01:17 UTC, validates that both series have at least 36 periods, and commits new data.
 
-`.github/workflows/pruebas.yml` runs the full offline test suite on every push to `main` and
-on every pull request.
+`.github/workflows/pruebas.yml` (continuous integration) runs on every push and pull request with
+four jobs: `ruff` linter, offline tests with coverage ≥ 60 %, the data quality gate (full E1–E3
+pipeline from a clean clone, dataset manifest check and Gold completeness ≥ 95 %), and security
+(`gitleaks` over the whole history and `pip-audit`).
+
+## Quality / Calidad
+
+```bash
+pip install -r requirements-dev.txt
+ruff check src tests
+coverage run --source=src -m unittest discover -s tests && coverage report
+python src/calidad/fiabilidad.py --actualizar   # MTBF, MTTR, availability from Actions logs
+python src/calidad/iso25012.py                  # ISO/IEC 25012 on the Gold layer
+python src/calidad/probar_respaldo.py           # restore Bronze from GitHub and compare SHA-256
+```
+
+Quality plan and evidence: `docs/E1/calidad/` (SQA plan, requirements, reliability, security),
+`docs/E2/calidad/` (ISO/IEC 25010, 25012, standards, internal audit) and `docs/E3/calidad/`
+(audit closure, process models, PSP retrospective, trends, TDL seal application).
 
 ## Data ethics
 
@@ -193,3 +212,4 @@ Code: MIT — see `LICENSE`. Dataset in `dataset/`: see `dataset/LICENSE.md`.
 - E0: `docs/E0/ENTREGA.md`
 - E1: `docs/E1/ENTREGA.md`
 - E2: `docs/E2/ENTREGA.md`
+- E3: `docs/E3/ENTREGA.md`
