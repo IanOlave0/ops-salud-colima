@@ -1,8 +1,8 @@
 # Requerimientos verificables del observatorio
 
 Versión 1.0, 3 de diciembre de 2026. Escritos después de E3 a partir de lo que el
-sistema ya hace y de lo que promete la propuesta de E0 (hallazgo AI-01). Revisión
-pendiente de Carlos como Quality Lead.
+sistema ya hace y de lo que promete la propuesta de E0 (hallazgo AI-01). Revisada
+por Carlos Ramírez (Quality Lead) el 2026-12-03.
 
 ## Cómo se revisaron
 
