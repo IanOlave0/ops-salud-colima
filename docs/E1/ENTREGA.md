@@ -114,8 +114,8 @@ merge.
 - [x] Puerta de calidad y cuarentena.
 - [x] Pruebas automatizadas.
 - [x] Ficha técnica y relatoría.
-- [ ] Tag `e1` reubicado al commit final de la entrega.
-- [ ] Enlace registrado en el formulario oficial.
+- [x] Tag `e1` reubicado al commit final de la entrega.
+- [x] Enlace registrado en el formulario oficial.
 
 ## Anexo · Calidad en Sistemas de Información (U3)
 

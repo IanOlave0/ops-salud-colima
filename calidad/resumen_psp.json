@@ -59,13 +59,13 @@
         "defectos_inducidos_por_correccion": 0
       },
       "e1": {
-        "minutos": 30,
-        "horas": 0.5,
-        "pct_reconstruido": 1.0,
+        "minutos": 75,
+        "horas": 1.25,
+        "pct_reconstruido": 0.0,
         "minutos_por_fase": {
           "planeacion": 0,
           "diseno": 0,
-          "codigo": 30,
+          "codigo": 75,
           "revision": 0,
           "pruebas": 0,
           "documentacion": 0,
@@ -81,7 +81,7 @@
           "entorno": 0.0
         },
         "defectos": 3,
-        "defectos_por_hora": 6.0,
+        "defectos_por_hora": 2.4,
         "defectos_introducidos_por_fase": {
           "planeacion": 0,
           "diseno": 0,
@@ -111,29 +111,29 @@
         "defectos_inducidos_por_correccion": 0
       },
       "e2": {
-        "minutos": 37,
-        "horas": 0.62,
-        "pct_reconstruido": 1.0,
+        "minutos": 210,
+        "horas": 3.5,
+        "pct_reconstruido": 0.0,
         "minutos_por_fase": {
           "planeacion": 0,
           "diseno": 0,
-          "codigo": 34,
+          "codigo": 170,
           "revision": 0,
           "pruebas": 0,
-          "documentacion": 3,
+          "documentacion": 40,
           "entorno": 0
         },
         "pct_por_fase": {
           "planeacion": 0.0,
           "diseno": 0.0,
-          "codigo": 0.919,
+          "codigo": 0.81,
           "revision": 0.0,
           "pruebas": 0.0,
-          "documentacion": 0.081,
+          "documentacion": 0.19,
           "entorno": 0.0
         },
         "defectos": 4,
-        "defectos_por_hora": 6.49,
+        "defectos_por_hora": 1.14,
         "defectos_introducidos_por_fase": {
           "planeacion": 0,
           "diseno": 0,
@@ -163,29 +163,29 @@
         "defectos_inducidos_por_correccion": 0
       },
       "e3": {
-        "minutos": 135,
-        "horas": 2.25,
-        "pct_reconstruido": 1.0,
+        "minutos": 225,
+        "horas": 3.75,
+        "pct_reconstruido": 0.0,
         "minutos_por_fase": {
           "planeacion": 0,
           "diseno": 0,
-          "codigo": 30,
+          "codigo": 90,
           "revision": 0,
-          "pruebas": 30,
-          "documentacion": 4,
-          "entorno": 71
+          "pruebas": 70,
+          "documentacion": 45,
+          "entorno": 20
         },
         "pct_por_fase": {
           "planeacion": 0.0,
           "diseno": 0.0,
-          "codigo": 0.222,
+          "codigo": 0.4,
           "revision": 0.0,
-          "pruebas": 0.222,
-          "documentacion": 0.03,
-          "entorno": 0.526
+          "pruebas": 0.311,
+          "documentacion": 0.2,
+          "entorno": 0.089
         },
         "defectos": 10,
-        "defectos_por_hora": 4.44,
+        "defectos_por_hora": 2.67,
         "defectos_introducidos_por_fase": {
           "planeacion": 0,
           "diseno": 2,

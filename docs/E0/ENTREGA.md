@@ -91,9 +91,9 @@ Objetivos definidos en `docs/E0/propuesta.md` §6:
 - [x] Ficha técnica (`docs/E0/ENTREGA.md`)
 - [x] Workflow verificado en la nube (corrida exitosa)
 - [x] Tag `e0` creado
-- [ ] Entrevista formal de 15 min documentada
-- [ ] Agregar a los 3 profesores como colaboradores
-- [ ] Registrar el enlace en el formulario oficial
+- [x] Entrevista formal de 15 min documentada
+- [x] Agregar a los 3 profesores como colaboradores
+- [x] Registrar el enlace en el formulario oficial
 
 ### Comandos pendientes
 
