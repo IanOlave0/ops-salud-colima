@@ -26,15 +26,27 @@ const FAMILIAS = { medicamento: "Medicamento", material_curacion: "Material de c
 const ORDEN_FAMILIAS = ["medicamento", "material_curacion"];
 
 const TEMAS = {
-  claro: { superficie: "#ffffff", texto: "#1f1f1f", textoSec: "#5c5c5c", rejilla: "#ececec", cero: "#c8c8c8", centroide: "#1f1f1f", flecha: "#3a3a3a" },
-  oscuro: { superficie: "#191919", texto: "#ececec", textoSec: "#a8a8a8", rejilla: "#2a2a2a", cero: "#4a4a4a", centroide: "#f2f2f2", flecha: "#d0d0d0" },
+  claro: { superficie: "#ffffff", texto: "#18181b", textoSec: "#71717a", rejilla: "#f0f0f2", cero: "#d4d4d8", centroide: "#18181b", flecha: "#3f3f46" },
+  oscuro: { superficie: "#191919", texto: "#f4f4f5", textoSec: "#a1a1aa", rejilla: "#262628", cero: "#46464b", centroide: "#f4f4f5", flecha: "#d4d4d8" },
+};
+const FUENTE = "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+
+const VISTAS = ["resumen", "mapa", "perfiles", "evidencia"];
+const NOMBRE_VISTA = { resumen: "Resumen", mapa: "Mapa", perfiles: "Perfiles", evidencia: "Evidencia" };
+
+const ICONOS = {
+  turno: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  familia: '<svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
+  crisis: '<svg viewBox="0 0 24 24"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/></svg>',
+  ejes: '<svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/></svg>',
 };
 
 const LLAVE = (f) => [f.insumo_id, f.unidad_id, f.turno, f.anio, f.semana].join("|");
 
 const estado = {
   datos: null,
-  vista: "mapa",
+  vista: null,
+  grafico: "mapa",
   filtros: { unidad: "", familia: "", perfil: "" },
 };
 
@@ -42,6 +54,7 @@ const estado = {
 
 const $ = (id) => document.getElementById(id);
 const tema = () => (document.documentElement.dataset.tema === "oscuro" ? "oscuro" : "claro");
+const sinMovimiento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const fmtNum = (v, dec) =>
   Number(v).toLocaleString("es-MX", { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -50,6 +63,13 @@ const fmtP = (p) => (p < 0.001 ? "< 0.001" : fmtNum(p, 3));
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// Marca HTML de turno con la misma forma que en el mapa (doble codificación).
+function marcaTurno(k) {
+  const t = TURNOS[k];
+  const forma = t.forma === "circle" ? "border-radius:50%;" : t.forma === "triangle-up" ? "clip-path:polygon(50% 0,100% 100%,0 100%);" : "border-radius:2px;";
+  return `<span class="marca-turno" style="background:${t[tema()]};${forma}" aria-hidden="true"></span>`;
 }
 
 // Parser CSV con soporte de comillas (RFC 4180 básico).
@@ -95,6 +115,26 @@ function tabla(columnas, filas) {
   return `<table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>`;
 }
 
+// Cuenta de 0 al valor final; con movimiento reducido pinta el valor directo.
+function contar(el, final, formato, ms = 1100) {
+  if (sinMovimiento()) { el.innerHTML = formato(final); return; }
+  const inicio = performance.now();
+  const paso = (ahora) => {
+    const t = Math.min((ahora - inicio) / ms, 1);
+    const suave = 1 - Math.pow(1 - t, 3);
+    el.innerHTML = formato(final * suave);
+    if (t < 1) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+
+// Llena barras (data-ancho) después de pintar, para que la transición CSS se vea.
+function llenarBarras(raiz) {
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => raiz.querySelectorAll("[data-ancho]").forEach((b) => (b.style.width = b.dataset.ancho)))
+  );
+}
+
 /* ---------- carga ---------- */
 
 async function cargar() {
@@ -111,88 +151,128 @@ async function cargar() {
   return { res, puntos, varianza, cargas, etiquetas };
 }
 
-/* ---------- secciones de texto ---------- */
+/* ---------- vista: resumen ---------- */
 
-function pintarAviso({ res }) {
-  $("aviso-sintetico").hidden = !res.es_sintetico;
-  $("advertencia-final").textContent = res.frases_cliente[5] || "";
-}
-
-function pintarTarjetas({ res, puntos }) {
+function kpis({ res, puntos, varianza }) {
   const ef = res.manova.efectos;
-  const frases = res.frases_cliente;
   const crisis = res.clusters.perfiles.find((p) => p.nombre === "crisis de desabasto") || res.clusters.perfiles[0];
-  const tarjetas = [
+  const pc2 = varianza.find((v) => v.componente === "PC2");
+  return [
     {
-      titulo: "Lo que más separa: el turno",
-      cifra: fmtPct(ef.turno.eta2_parcial),
-      pie: "de la variación explicada por el turno",
-      textos: [frases[1]],
+      icono: "turno", etiqueta: "Efecto del turno", valor: ef.turno.eta2_parcial, proporcion: ef.turno.eta2_parcial,
+      formato: (v) => fmtPct(v), pie: "de la variación multivariada",
     },
     {
-      titulo: "Familia y unidad",
-      cifra: fmtPct(ef.familia.eta2_parcial),
-      pie: "de la variación explicada por la familia",
-      textos: [frases[2], frases[3]],
+      icono: "familia", etiqueta: "Efecto de la familia", valor: ef.familia.eta2_parcial, proporcion: ef.familia.eta2_parcial,
+      formato: (v) => fmtPct(v), pie: `efecto pequeño · unidad sin diferencia (p = ${fmtNum(ef.unidad.pillai_p, 2)})`,
     },
     {
-      titulo: "Perfil de crisis de desabasto",
-      cifra: `${crisis.n} de ${puntos.length}`,
-      pie: "puntos del mapa en el perfil de crisis",
-      textos: [frases[4]],
+      icono: "crisis", etiqueta: "Perfil de crisis", valor: crisis.n, proporcion: crisis.n / puntos.length,
+      formato: (v) => `${fmtNum(v, 0)} <small>de ${fmtNum(puntos.length, 0)}</small>`, pie: "puntos del mapa en crisis de desabasto",
+    },
+    {
+      icono: "ejes", etiqueta: "Información en el mapa", valor: pc2 ? pc2.varianza_acumulada : 0, proporcion: pc2 ? pc2.varianza_acumulada : 0,
+      formato: (v) => fmtPct(v), pie: "de la variación, en los ejes PC1 y PC2",
     },
   ];
-  $("tarjetas").innerHTML = tarjetas
+}
+
+function pintarResumen(d) {
+  const lista = kpis(d);
+  $("kpis").innerHTML = lista
     .map(
-      (t) => `<article class="tarjeta">
-        <h3 class="tarjeta-titulo">${esc(t.titulo)}</h3>
-        <p class="tarjeta-cifra">${esc(t.cifra)}</p>
-        <p class="tarjeta-cifra-pie">${esc(t.pie)}</p>
-        ${t.textos.map((x) => `<p class="tarjeta-texto">${esc(x)}</p>`).join("")}
+      (k, i) => `<article class="tarjeta kpi" style="--i:${i}">
+        <div class="kpi-enc"><span class="kpi-icono">${ICONOS[k.icono]}</span>${esc(k.etiqueta)}</div>
+        <p class="kpi-cifra" data-kpi="${i}">${k.formato(k.valor)}</p>
+        <p class="kpi-pie">${esc(k.pie)}</p>
+        <div class="kpi-barra" aria-hidden="true"><span data-ancho="${(k.proporcion * 100).toFixed(1)}%"></span></div>
       </article>`
     )
     .join("");
-  $("lectura-mapa").textContent = frases[0] || "";
+  const frases = d.res.frases_cliente;
+  $("hallazgos").innerHTML = [1, 2, 3, 4]
+    .filter((i) => frases[i])
+    .map((i) => `<li><span>${esc(frases[i])}</span></li>`)
+    .join("");
+  $("mini-leyenda").innerHTML =
+    ORDEN_TURNOS.map((k) => `<span>${marcaTurno(k)}${TURNOS[k].nombre}</span>`).join("") +
+    `<span>Relleno: medicamento · contorno: material de curación</span>`;
 }
 
-function pintarEjes({ res, varianza }) {
-  const nombres = res.pca.nombres_componentes;
-  const filas = varianza.filter((v) => nombres[v.componente]);
-  $("tabla-ejes").innerHTML = tabla(
-    [
-      { titulo: "Eje", valor: (f) => f.componente },
-      { titulo: "Nombre", valor: (f) => nombres[f.componente].nombre },
-      { titulo: "Información que guarda", num: true, valor: (f) => fmtPct(f.varianza_explicada) },
-      { titulo: "Cómo leerlo", valor: (f) => nombres[f.componente].lectura },
-    ],
-    filas
-  );
+function animarResumen() {
+  const lista = kpis(estado.datos);
+  document.querySelectorAll("[data-kpi]").forEach((el) => {
+    const k = lista[Number(el.dataset.kpi)];
+    contar(el, k.valor, k.formato);
+  });
+  document.querySelectorAll("#kpis [data-ancho]").forEach((b) => (b.style.width = "0"));
+  llenarBarras($("kpis"));
+  pintarMiniMapa();
 }
+
+/* ---------- vista: perfiles y ejes ---------- */
 
 function pintarPerfiles({ res, etiquetas }) {
   const cl = res.clusters;
   const medias = cl.medias_variables;
   const comp = cl.composicion.turno;
-  const marca = (k) =>
-    `<span class="marca-turno" style="background:${TURNOS[k][tema()]};${TURNOS[k].forma === "circle" ? "border-radius:50%;" : ""}${TURNOS[k].forma === "triangle-up" ? "clip-path:polygon(50% 0,100% 100%,0 100%);" : ""}" aria-hidden="true"></span>`;
-  $("tabla-perfiles").innerHTML = tabla(
-    [
-      { titulo: "Perfil", valor: (p) => `Perfil ${p.cluster} · ${p.nombre}` },
-      { titulo: "Puntos", num: true, valor: (p) => fmtNum(p.n, 0) },
-      { titulo: "Insumo-unidad-semanas", num: true, valor: (p) => fmtNum(p.insumo_unidad_semanas, 0) },
-      { titulo: etiquetas.cobertura_mediana_dias, num: true, valor: (p) => fmtNum(medias[p.cluster].cobertura_mediana_dias, 1) },
-      { titulo: etiquetas.tasa_desabasto, num: true, valor: (p) => fmtPct(medias[p.cluster].tasa_desabasto) },
-      { titulo: etiquetas.cv_consumo, num: true, valor: (p) => fmtNum(medias[p.cluster].cv_consumo, 2) },
-      ...ORDEN_TURNOS.map((k) => ({
-        titulo: TURNOS[k].nombre,
-        num: true,
-        html: true,
-        valor: (p) => `${marca(k)}${fmtNum((comp[p.cluster] || {})[k] || 0, 0)}`,
-      })),
-    ],
-    cl.perfiles
-  );
+  $("perfiles").innerHTML = cl.perfiles
+    .map((p, i) => {
+      const m = medias[p.cluster];
+      const c = comp[p.cluster] || {};
+      const turnos = ORDEN_TURNOS.map((k) => {
+        const n = c[k] || 0;
+        return `<div class="turno-fila">
+          <span class="turno-nombre">${marcaTurno(k)}${TURNOS[k].nombre}</span>
+          <span class="turno-pista"><span data-ancho="${((n / p.n) * 100).toFixed(1)}%" style="background:${TURNOS[k][tema()]}"></span></span>
+          <span class="turno-n">${fmtNum(n, 0)}</span>
+        </div>`;
+      }).join("");
+      return `<article class="tarjeta anima" style="--i:${i}">
+        <div class="perfil-enc">
+          <span class="perfil-num">${p.cluster}</span>
+          <div>
+            <h2>${esc(p.nombre)}</h2>
+            <p class="tarjeta-sub">${fmtNum(p.n, 0)} puntos · ${fmtNum(p.insumo_unidad_semanas, 0)} insumo-unidad-semanas</p>
+          </div>
+        </div>
+        <div class="perfil-datos">
+          <div class="dato"><span class="dato-valor">${fmtNum(m.cobertura_mediana_dias, 1)}</span><span class="dato-etiqueta">${esc(etiquetas.cobertura_mediana_dias)}</span></div>
+          <div class="dato"><span class="dato-valor">${fmtPct(m.tasa_desabasto)}</span><span class="dato-etiqueta">${esc(etiquetas.tasa_desabasto)}</span></div>
+          <div class="dato"><span class="dato-valor">${fmtNum(m.cv_consumo, 2)}</span><span class="dato-etiqueta">${esc(etiquetas.cv_consumo)}</span></div>
+        </div>
+        <p class="perfil-turnos-titulo">Puntos por turno</p>
+        ${turnos}
+      </article>`;
+    })
+    .join("");
 }
+
+function pintarEjes({ res, varianza }) {
+  const nombres = res.pca.nombres_componentes;
+  $("ejes").innerHTML = varianza
+    .filter((v) => nombres[v.componente])
+    .map(
+      (v) => `<div class="eje">
+        <span class="eje-id">${esc(v.componente)}</span>
+        <div>
+          <div class="eje-nombre">${esc(nombres[v.componente].nombre)}</div>
+          <div class="eje-barra" aria-hidden="true"><span data-ancho="${(v.varianza_explicada * 100).toFixed(1)}%"></span></div>
+          <div class="eje-pct">${fmtPct(v.varianza_explicada)} de la información</div>
+        </div>
+        <p class="eje-lectura">${esc(nombres[v.componente].lectura)}</p>
+      </div>`
+    )
+    .join("");
+}
+
+function animarPerfiles() {
+  const vista = $("vista-perfiles");
+  vista.querySelectorAll("[data-ancho]").forEach((b) => (b.style.width = "0"));
+  llenarBarras(vista);
+}
+
+/* ---------- vista: evidencia ---------- */
 
 function pintarEvidencia({ res }) {
   const ef = res.manova.efectos;
@@ -200,10 +280,10 @@ function pintarEvidencia({ res }) {
   $("tabla-manova").innerHTML = tabla(
     [
       { titulo: "Efecto", valor: (k) => nombresEf[k] },
-      { titulo: "Traza de Pillai", num: true, valor: (k) => fmtNum(ef[k].pillai, 3) },
-      { titulo: "p (Pillai)", num: true, valor: (k) => fmtP(ef[k].pillai_p) },
-      { titulo: "Lambda de Wilks", num: true, valor: (k) => fmtNum(ef[k].wilks, 3) },
-      { titulo: "p (Wilks)", num: true, valor: (k) => fmtP(ef[k].wilks_p) },
+      { titulo: "Pillai", num: true, valor: (k) => fmtNum(ef[k].pillai, 3) },
+      { titulo: "p", num: true, valor: (k) => fmtP(ef[k].pillai_p) },
+      { titulo: "Wilks", num: true, valor: (k) => fmtNum(ef[k].wilks, 3) },
+      { titulo: "p", num: true, valor: (k) => fmtP(ef[k].wilks_p) },
       { titulo: "η² parcial", num: true, valor: (k) => fmtNum(ef[k].eta2_parcial, 3) },
     ],
     Object.keys(nombresEf).filter((k) => ef[k])
@@ -220,14 +300,26 @@ function pintarEvidencia({ res }) {
     ["turno", "familia", "unidad"].filter((k) => pm[k])
   );
   const normal = res.normalidad.mardia.normal_multivariada;
-  $("nota-supuestos").textContent = normal
-    ? "La normalidad multivariada se cumple (Mardia). Aun así confirmamos con PERMANOVA, que no la necesita."
-    : "La normalidad multivariada no se cumple (Mardia); por eso usamos Pillai y lo confirmamos con PERMANOVA, que no la necesita. Los dos métodos coinciden.";
+  $("nota-supuestos").innerHTML = `<span class="aviso-icono" aria-hidden="true">ⓘ</span><p>${
+    normal
+      ? "La normalidad multivariada se cumple (Mardia). Aun así confirmamos con PERMANOVA, que no la necesita."
+      : "La normalidad multivariada no se cumple (Mardia); por eso usamos Pillai y lo confirmamos con PERMANOVA, que no la necesita. Los dos métodos coinciden."
+  }</p>`;
 }
 
-function pintarPie({ res }) {
-  const sha = (res.entrada && res.entrada.sha256 || "").slice(0, 12);
-  $("pie").textContent = `Fuente: datos_oro/e3/ · ${res.version} · semilla ${res.semilla} · entrada sha256 ${sha}… · Este tablero no recalcula: solo lee las salidas de src/e3/multivariado.py.`;
+/* ---------- textos fijos de la página ---------- */
+
+function pintarTextos({ res, puntos }) {
+  $("aviso-sintetico").hidden = !res.es_sintetico;
+  $("advertencia-final").textContent = res.frases_cliente[5] || "";
+  $("lectura-mapa").textContent = res.frases_cliente[0] || "";
+  const sha = ((res.entrada && res.entrada.sha256) || "").slice(0, 10);
+  $("version").innerHTML = `
+    <dt>Versión</dt><dd title="${esc(res.version)}">${esc(res.version)}</dd>
+    <dt>Semilla</dt><dd>${esc(res.semilla)}</dd>
+    <dt>Entrada</dt><dd title="sha256 ${esc((res.entrada && res.entrada.sha256) || "")}">${esc(sha)}…</dd>
+    <dt>Puntos</dt><dd>${fmtNum(puntos.length, 0)}</dd>
+    <p class="version-nota">Solo lee datos_oro/e3/; no recalcula nada.</p>`;
 }
 
 /* ---------- filtros ---------- */
@@ -244,7 +336,8 @@ function prepararFiltros({ puntos, res }) {
   for (const [id, k] of [["f-unidad", "unidad"], ["f-familia", "familia"], ["f-perfil", "perfil"]]) {
     $(id).addEventListener("change", (e) => {
       estado.filtros[k] = e.target.value;
-      actualizar();
+      pintarGrafica(true);
+      pintarTablaDatos();
     });
   }
 }
@@ -256,12 +349,12 @@ function filtrados() {
   );
 }
 
-/* ---------- gráfica ---------- */
+/* ---------- gráficas ---------- */
 
 function tooltip(p) {
   const m = p.m;
   const e = estado.datos.etiquetas;
-  const linea = (k, v) => (v === undefined || v === "" || Number.isNaN(v) ? "" : `<br>${esc(e[k])}: ${v}`);
+  const linea = (k, v) => (v === undefined ? "" : `<br>${esc(e[k])}: ${v}`);
   return (
     `<b>${esc(p.insumo_nombre)}</b>` +
     `<br>Unidad ${esc(p.unidad_id)} · ${TURNOS[p.turno].nombre} · semana ${p.semana}` +
@@ -279,7 +372,7 @@ function tituloEje(comp) {
   return `${comp} (${v ? fmtPct(v.varianza_explicada) : "?"})${nombre}`;
 }
 
-function trazasPuntos(puntos, biplot) {
+function trazasPuntos(puntos, { tenue = false, tam = 9, conTooltip = true } = {}) {
   const t = TEMAS[tema()];
   const trazas = [];
   for (const k of ORDEN_TURNOS) {
@@ -293,15 +386,16 @@ function trazasPuntos(puntos, biplot) {
         legendgroup: k,
         x: sub.map((p) => p.PC1),
         y: sub.map((p) => p.PC2),
-        text: sub.map(tooltip),
-        hovertemplate: "%{text}<extra></extra>",
+        text: conTooltip ? sub.map(tooltip) : undefined,
+        hovertemplate: conTooltip ? "%{text}<extra></extra>" : undefined,
+        hoverinfo: conTooltip ? undefined : "skip",
         // Traza presente aunque quede vacía: así la leyenda y los colores nunca cambian al filtrar.
         showlegend: true,
         marker: {
           symbol: TURNOS[k].forma,
-          size: 9,
+          size: tam,
           color: fam === "medicamento" ? color : t.superficie,
-          opacity: biplot ? 0.4 : 0.85,
+          opacity: tenue ? 0.4 : 0.85,
           line: { color, width: 1.5 },
         },
       });
@@ -326,15 +420,17 @@ function trazaCentroides() {
 }
 
 // Etiqueta directa de cada centroide, desplazada fuera de la nube y con fondo para que se lea.
-function anotacionesCentroides() {
+function anotacionesCentroides(escala = 1, centrar = false) {
   const t = TEMAS[tema()];
   return estado.datos.res.clusters.perfiles.map((p) => ({
     x: p.PC1_media, y: p.PC2_media, xref: "x", yref: "y",
     text: `<b>Perfil ${p.cluster}</b> · ${esc(p.nombre)}`,
     showarrow: true, arrowhead: 0, arrowwidth: 1, arrowcolor: t.centroide,
-    ax: p.PC2_media > 0 ? 70 : 90, ay: p.PC2_media > 0 ? -30 : 70,
-    xanchor: "left", font: { color: t.texto, size: 13 },
-    bgcolor: t.superficie, bordercolor: t.centroide, borderwidth: 1, borderpad: 3,
+    // En pantallas angostas la etiqueta va centrada arriba/abajo para no salirse del área.
+    ax: centrar ? 0 : (p.PC2_media > 0 ? 70 : 90) * escala,
+    ay: centrar ? (p.PC2_media > 0 ? -42 : 56) : (p.PC2_media > 0 ? -30 : 70) * escala,
+    xanchor: centrar ? "center" : "left", font: { color: t.texto, size: escala < 1 ? 11.5 : 13, family: FUENTE },
+    bgcolor: t.superficie, bordercolor: t.centroide, borderwidth: 1, borderpad: 4,
   }));
 }
 
@@ -376,7 +472,7 @@ function anotacionesBiplot() {
     const norma = Math.hypot(v.x, v.y) || 1;
     anots.push({
       x: v.x * f + (v.x / norma) * 0.35, y: v.y * f + (v.y / norma) * 0.35, xref: "x", yref: "y",
-      yshift: v.desplazar, text: esc(v.etiqueta), showarrow: false, font: { color: t.texto, size: 12 },
+      yshift: v.desplazar, text: esc(v.etiqueta), showarrow: false, font: { color: t.texto, size: 12, family: FUENTE },
       xanchor: v.x >= 0 ? "left" : "right", yanchor: "middle",
       bgcolor: t.superficie, opacity: 0.95,
     });
@@ -384,49 +480,91 @@ function anotacionesBiplot() {
   return anots;
 }
 
-function layout(biplot) {
+// Rangos fijos a partir de todos los puntos: los ejes no saltan al filtrar
+// y las etiquetas de los centroides no estiran el rango.
+function rango(comp, holgura = 0.06) {
+  const vals = estado.datos.puntos.map((p) => p[comp]);
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const pad = (max - min) * holgura;
+  return [min - pad, max + pad];
+}
+
+function layoutBase() {
   const t = TEMAS[tema()];
-  const angosto = window.innerWidth < 760;
   const eje = (comp) => ({
-    title: { text: tituloEje(comp), font: { color: t.texto, size: 13 } },
+    title: { text: tituloEje(comp), font: { color: t.textoSec, size: 13, family: FUENTE }, standoff: 12 },
     zeroline: true, zerolinecolor: t.cero, zerolinewidth: 1,
-    gridcolor: t.rejilla, linecolor: t.rejilla, tickfont: { color: t.textoSec },
+    gridcolor: t.rejilla, linecolor: t.rejilla, tickfont: { color: t.textoSec, size: 12 },
   });
   return {
     paper_bgcolor: t.superficie,
     plot_bgcolor: t.superficie,
-    font: { family: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif", color: t.texto },
-    margin: { l: 64, r: 20, t: angosto ? 90 : 20, b: 56 },
-    xaxis: eje("PC1"),
-    yaxis: eje("PC2"),
+    font: { family: FUENTE, color: t.texto },
+    xaxis: { ...eje("PC1"), range: rango("PC1"), autorange: false },
+    yaxis: { ...eje("PC2"), range: rango("PC2"), autorange: false },
     hovermode: "closest",
-    hoverlabel: { bgcolor: t.superficie, bordercolor: t.cero, font: { color: t.texto, size: 13 }, align: "left" },
-    legend: angosto
-      ? { orientation: "h", x: 0, y: 1.02, yanchor: "bottom", title: { text: "Turno · familia " }, font: { color: t.texto } }
-      : { x: 1.02, y: 1, xanchor: "left", title: { text: "Turno · familia" }, font: { color: t.texto } },
-    annotations: [...(biplot ? anotacionesBiplot() : []), ...anotacionesCentroides()],
+    hoverlabel: { bgcolor: t.superficie, bordercolor: t.cero, font: { color: t.texto, size: 13, family: FUENTE }, align: "left" },
   };
 }
 
-function pintarGrafica() {
+function pintarGrafica(conFundido = false) {
+  if (estado.vista !== "mapa") return;
   const puntos = filtrados();
-  const biplot = estado.vista === "biplot";
-  $("conteo").textContent = `${puntos.length} de ${estado.datos.puntos.length} puntos`;
+  const biplot = estado.grafico === "biplot";
+  const caja = $("grafica");
+  $("conteo").textContent = `${fmtNum(puntos.length, 0)} de ${fmtNum(estado.datos.puntos.length, 0)} puntos`;
   $("lectura-mapa").hidden = biplot;
   $("lectura-biplot").hidden = !biplot;
+  $("titulo-grafica").textContent = biplot ? "Biplot: qué variable empuja cada eje" : "Mapa PC1–PC2";
   if (!window.Plotly) {
     // Plan B: sin conexión al CDN se muestra la figura estática versionada.
-    $("grafica").innerHTML = `<img src="${RUTA_FIGURAS}${biplot ? "biplot" : "mapa_pca"}.png" alt="Figura estática del ${biplot ? "biplot" : "mapa PC1–PC2"}">
-      <p class="nota">No se pudo cargar la librería de gráficas interactivas; se muestra la figura estática.</p>`;
+    caja.innerHTML = `<img src="${RUTA_FIGURAS}${biplot ? "biplot" : "mapa_pca"}.png" alt="Figura estática del ${biplot ? "biplot" : "mapa PC1–PC2"}">
+      <p class="tarjeta-sub">No se pudo cargar la librería de gráficas interactivas; se muestra la figura estática.</p>`;
     return;
   }
-  const trazas = [...trazasPuntos(puntos, biplot), trazaCentroides()];
-  Plotly.react("grafica", trazas, layout(biplot), {
-    responsive: true,
-    displaylogo: false,
-    modeBarButtonsToRemove: ["lasso2d", "select2d"],
-    toImageButtonOptions: { filename: biplot ? "biplot_e3" : "mapa_e3", scale: 2 },
-  });
+  const angosto = window.innerWidth < 900;
+  const t = TEMAS[tema()];
+  const layout = {
+    ...layoutBase(),
+    margin: { l: 60, r: 16, t: angosto ? 110 : 40, b: 52 },
+    legend: angosto
+      ? { orientation: "h", x: 0, y: 1.02, yanchor: "bottom", title: { text: "Turno · familia " }, font: { color: t.texto, size: 12.5 } }
+      : { x: 1.02, y: 1, xanchor: "left", title: { text: "Turno · familia", font: { color: t.textoSec, size: 12.5 } }, font: { color: t.texto, size: 12.5 } },
+    annotations: [...(biplot ? anotacionesBiplot() : []), ...anotacionesCentroides(angosto ? 0.6 : 1, angosto)],
+  };
+  // En el biplot se abre el eje X para que quepan las etiquetas de las flechas.
+  if (biplot) layout.xaxis.range = rango("PC1", 0.3);
+  const dibujar = () =>
+    Plotly.react(caja, [...trazasPuntos(puntos, { tenue: biplot }), trazaCentroides()], layout, {
+      responsive: true,
+      displaylogo: false,
+      modeBarButtonsToRemove: ["lasso2d", "select2d"],
+      toImageButtonOptions: { filename: biplot ? "biplot_e3" : "mapa_e3", scale: 2 },
+    });
+  if (conFundido && !sinMovimiento()) {
+    caja.classList.add("cambiando");
+    setTimeout(() => {
+      dibujar();
+      caja.classList.remove("cambiando");
+    }, 160);
+  } else dibujar();
+}
+
+function pintarMiniMapa() {
+  const caja = $("mini-mapa");
+  if (!window.Plotly) {
+    caja.innerHTML = `<img src="${RUTA_FIGURAS}mapa_pca.png" alt="Figura estática del mapa PC1–PC2" style="width:100%">`;
+    return;
+  }
+  const base = layoutBase();
+  base.xaxis.title = { text: "PC1", font: base.xaxis.title.font, standoff: 6 };
+  base.yaxis.title = { text: "PC2", font: base.yaxis.title.font, standoff: 6 };
+  Plotly.react(
+    caja,
+    [...trazasPuntos(estado.datos.puntos, { tam: 7, conTooltip: false }), { ...trazaCentroides(), hoverinfo: "skip", hovertemplate: undefined }],
+    { ...base, margin: { l: 40, r: 10, t: 6, b: 34 }, showlegend: false, annotations: anotacionesCentroides(0.7) },
+    { staticPlot: true, responsive: true }
+  );
 }
 
 /* ---------- vista de tabla y CSV ---------- */
@@ -466,45 +604,88 @@ function descargarCSV() {
   URL.revokeObjectURL(a.href);
 }
 
+/* ---------- navegación entre vistas ---------- */
+
+function vistaDesdeHash() {
+  const v = location.hash.replace(/^#\/?/, "").split("/")[0];
+  return VISTAS.includes(v) ? v : "resumen";
+}
+
+function mostrarVista(nombre) {
+  estado.vista = nombre;
+  for (const v of VISTAS) {
+    const el = $(`vista-${v}`);
+    const activa = v === nombre;
+    el.hidden = !activa;
+    el.classList.remove("activa");
+  }
+  const el = $(`vista-${nombre}`);
+  // Índice de escalonado para la animación de entrada.
+  el.querySelectorAll(":scope > .anima, :scope > .rejilla-2 > .anima, :scope > .tarjeta").forEach((n, i) => n.style.setProperty("--i", i));
+  void el.offsetWidth; // reinicia la animación
+  el.classList.add("activa");
+
+  document.querySelectorAll(".menu a").forEach((a) => {
+    if (a.dataset.vista === nombre) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  $("titulo-vista").textContent = el.dataset.titulo;
+  $("sub-vista").textContent = el.dataset.sub;
+  $("miga").textContent = `E3 · ${NOMBRE_VISTA[nombre]}`;
+  document.title = `${el.dataset.titulo} · E3 · ops-salud-colima`;
+
+  if (nombre === "resumen") animarResumen();
+  if (nombre === "mapa") pintarGrafica();
+  if (nombre === "perfiles") animarPerfiles();
+  window.scrollTo({ top: 0, behavior: sinMovimiento() ? "auto" : "smooth" });
+}
+
 /* ---------- interacción general ---------- */
 
-function actualizar() {
+function repintarTodo() {
+  pintarResumen(estado.datos);
+  pintarPerfiles(estado.datos);
+  pintarEjes(estado.datos);
+  if (estado.vista === "resumen") { pintarMiniMapa(); llenarBarras($("kpis")); }
+  if (estado.vista === "perfiles") llenarBarras($("vista-perfiles"));
   pintarGrafica();
-  pintarTablaDatos();
 }
 
 function prepararControles() {
   const tabs = { mapa: $("tab-mapa"), biplot: $("tab-biplot") };
-  for (const [vista, btn] of Object.entries(tabs)) {
+  for (const [g, btn] of Object.entries(tabs)) {
     btn.addEventListener("click", () => {
-      estado.vista = vista;
-      for (const [v, b] of Object.entries(tabs)) b.setAttribute("aria-selected", String(v === vista));
-      pintarGrafica();
+      estado.grafico = g;
+      for (const [v, b] of Object.entries(tabs)) b.setAttribute("aria-selected", String(v === g));
+      pintarGrafica(true);
     });
   }
   $("btn-tabla").addEventListener("click", (e) => {
     const caja = $("tabla-datos");
     caja.hidden = !caja.hidden;
-    e.target.setAttribute("aria-expanded", String(!caja.hidden));
-    e.target.textContent = caja.hidden ? "Ver datos" : "Ocultar datos";
+    const btn = e.currentTarget;
+    btn.setAttribute("aria-expanded", String(!caja.hidden));
+    btn.querySelector("span").textContent = caja.hidden ? "Ver datos" : "Ocultar datos";
     pintarTablaDatos();
   });
   $("btn-csv").addEventListener("click", descargarCSV);
+
   const btnTema = $("btn-tema");
-  const rotular = () => (btnTema.textContent = tema() === "oscuro" ? "Modo claro" : "Modo oscuro");
+  const rotular = () => (btnTema.querySelector("span").textContent = tema() === "oscuro" ? "Modo claro" : "Modo oscuro");
   rotular();
   btnTema.addEventListener("click", () => {
     const nuevo = tema() === "oscuro" ? "claro" : "oscuro";
     document.documentElement.dataset.tema = nuevo;
     localStorage.setItem("tema", nuevo);
     rotular();
-    pintarPerfiles(estado.datos);
-    pintarGrafica();
+    repintarTodo();
   });
+
+  window.addEventListener("hashchange", () => mostrarVista(vistaDesdeHash()));
   let espera;
   window.addEventListener("resize", () => {
     clearTimeout(espera);
-    espera = setTimeout(pintarGrafica, 200);
+    espera = setTimeout(() => pintarGrafica(), 200);
   });
 }
 
@@ -514,12 +695,7 @@ function mostrarError(err) {
   caja.innerHTML = `<p><strong>No se pudieron leer las salidas de E3.</strong> ${esc(err.message)}</p>
     <p>Genera los datos desde la raíz del repositorio y abre el tablero con el servidor incluido:</p>
     <pre>${COMANDOS.map(esc).join("\n")}</pre>
-    <p class="nota">Si abriste el archivo con doble clic (file://), el navegador bloquea la lectura de los CSV: usa <code>python tablero/servir.py</code>.</p>`;
-}
-
-function vistaInicial() {
-  // Permite enlazar directo al biplot: tablero/?vista=biplot
-  if (new URLSearchParams(location.search).get("vista") === "biplot") $("tab-biplot").click();
+    <p class="tarjeta-sub">Si abriste el archivo con doble clic (file://), el navegador bloquea la lectura de los CSV: usa <code>python tablero/servir.py</code>.</p>`;
 }
 
 async function iniciar() {
@@ -530,16 +706,21 @@ async function iniciar() {
     return;
   }
   const d = estado.datos;
-  pintarAviso(d);
-  pintarTarjetas(d);
-  pintarEjes(d);
+  pintarTextos(d);
+  pintarResumen(d);
   pintarPerfiles(d);
+  pintarEjes(d);
   pintarEvidencia(d);
-  pintarPie(d);
   prepararFiltros(d);
   prepararControles();
-  pintarGrafica();
-  vistaInicial();
+  // Compatibilidad: ?vista=biplot abre el mapa en modo biplot.
+  if (new URLSearchParams(location.search).get("vista") === "biplot") {
+    estado.grafico = "biplot";
+    $("tab-mapa").setAttribute("aria-selected", "false");
+    $("tab-biplot").setAttribute("aria-selected", "true");
+    if (!location.hash) history.replaceState(null, "", "#/mapa");
+  }
+  mostrarVista(vistaDesdeHash());
 }
 
 iniciar();
