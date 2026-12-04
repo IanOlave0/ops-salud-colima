@@ -1,153 +1,103 @@
-# Relatoría — E3
+# Relatoría — E3 · TRUSTED DATA LAB
 
-## 1. Punto de partida
+**Equipo:** Ian Olave y Carlos Ramirez · **Datos:** inventario sintético
+(`es_sintetico=1`) y fuentes públicas · **Tag:** `e3` (`a075b20`, 3-dic-2026).
+Redactada el 4-dic-2026, después del tag.
 
-E3 pedía optimizar el pipeline con mediciones, publicar un dataset limpio con su
-ficha y documentar la etapa. Los registros reales de inventario no iban a llegar
-a tiempo: la autorización con el IMSS seguía en trámite. Se decidió hacer toda
-la entrega con el inventario sintético y las fuentes públicas, y dejar el
-pipeline listo para cuando llegue la autorización.
+## 1. ¿Qué nos propusimos?
 
-## 2. Medir antes de optimizar
+Reducir el tiempo y la memoria del pipeline de limpieza respecto al tag `e2` sin
+cambiar sus salidas (mismo SHA-256), y medir y reducir sus errores contra la
+verdad conocida del generador (semilla 42 para desarrollo, 43 a 47 para
+validación). Además, publicar el dataset con licencia y datasheet.
 
-Antes de cambiar código se perfiló el pipeline de limpieza con un sintético de
-216 000 filas. Tres etapas concentraban casi todo el tiempo:
+## 2. ¿Qué hicimos?
 
-- la validación, que recorría cada fila en Python;
-- el tratamiento de atípicos, que recorría cada grupo con `.loc`;
-- la escritura de los CSV.
+| Fecha (2026) | Actividad | Quién |
+|---|---|---|
+| 1-dic | Optimización medida del pipeline (PR #1) | Ian |
+| 1 y 2-dic | Evaluador de errores, métricas base y datasheet; correcciones tras la revisión (PR #2) | Carlos; revisó Ian |
+| 2-dic | Documentación de la optimización (PR #3), regla de atípicos de consumo (PR #4), análisis multivariado (PR #5) | Ian |
+| 2-dic | Cierre: métricas regeneradas, dataset, datasheet corregido y ficha (PR #6) | Ian |
+| 3-dic | Registros PSP (PR #7), entregables de Calidad (PR #10), experimento factorial (PR #8) y pronóstico (PR #9); tag `e3` | Ian |
+| 4-dic | Firma del Quality Lead (PR #11) | Carlos |
+| 4-dic | Actualización de textos de calidad (PR #12) y rediseño del tablero (PR #13) | Ian; aprobó Carlos |
+| 4-dic | Horas PSP declaradas (PR #14, **abierto** al redactar) | Carlos |
 
-Para el "antes" se usó un worktree del tag `e2`, así que las dos versiones se
-miden con las mismas entradas y el mismo arnés (`src/e3/benchmark.py`).
+**Resultados.** Con 216 000 filas, el pipeline pasó de 12.33 a 6.76 s (−45 %) y de
+445 a 346 MB (−22 %), con salidas idénticas. Después, la regla de consumo (un
+cambio de salida intencional) bajó los falsos positivos de `atipico_consumo` en
+validación de 39.8 a 32.2 por semilla (−19 %).
 
-## 3. Optimizar sin cambiar resultados
+## 3. ¿Qué decidimos y por qué?
 
-La regla fue que la optimización no podía cambiar ni un byte de las salidas.
-Para comprobarlo:
+**Validar contra una verdad conocida con `evaluar_errores.py`.** Que dos salidas
+sean iguales prueba que la optimización no cambió resultados, pero no que sean
+correctos. El evaluador compara Plata con la verdad del generador (MAE, RMSE,
+precisión, exhaustividad, F1 y falsos positivos), por semilla, y con `--src`
+permite medir la versión anterior y la actual. La equivalencia byte a byte se
+comprobó aparte, con `src/e3/benchmark.py` y `tests/test_e3_equivalencia.py`.
 
-- el benchmark guarda el SHA-256 de cada salida;
-- durante el desarrollo se comparó la validación vieja contra la nueva en 302
-  entradas corruptas al azar, y los atípicos en 400 casos;
-- `tests/test_e3_equivalencia.py` deja fija la comparación.
+**No marcar como atípico el consumo limitado por stock (PR #4).** El pipeline
+subía en `consumo_analisis` consumos que eran bajos porque el insumo se había
+agotado, es decir, borraba la señal que queremos predecir. Excluir esas filas
+también del cálculo de límites empeoraba el resultado (en la semilla 45, los
+falsos positivos subían de 32 a 52), así que sólo se dejan de marcar y recortar.
+Las filas con desabasto alteradas bajaron de 38 a 0.
 
-Hubo dos tropiezos:
+## 4. ¿Qué salió mal y cómo lo corregimos?
 
-- **La memoria subió.** La primera versión vectorizada era más rápida, pero
-  subía la memoria de 446 a 547 MB, porque armaba los textos de error para todas
-  las filas y formateaba el CSV completo de una vez. Se corrigió armando los
-  mensajes sólo para las filas rechazadas y escribiendo el CSV por bloques. El
-  resultado final quedó en 346 MB.
-- **La medición de memoria estaba inflada.** `ru_maxrss` hereda en Linux el pico
-  del proceso padre. Se cambió a `VmHWM` antes de tomar las mediciones finales.
+| Problema | Corrección | Evidencia |
+|---|---|---|
+| El datasheet se subió vacío (0 bytes) | La revisión lo bloqueó; Carlos lo completó y Ian lo alineó después con el dataset publicado | PR #2 y #6 |
+| El evaluador no medía falsos positivos de consumo, saltaba sin avisar las semillas fallidas y sólo guardaba promedios | Se agregó la métrica, se corrigió el manejo de la falla y se guardan resultados por semilla y de validación | PR #2 |
+| Las métricas "antes" y "después" salían idénticas: ambas usaban el código actual | Se regeneraron con un *worktree* del tag `e2` (commit `b4fa4bb`) | PR #6 |
+| Falsos positivos de atípicos de consumo | Regla nueva: −19 %. **Quedan 32.2 por semilla**, en su mayoría consumos altos que no tocamos para no ajustar el umbral al generador | PR #4 |
+| La primera versión vectorizada subió la memoria de 446 a 547 MB, y `ru_maxrss` inflaba la medición | Mensajes sólo para filas rechazadas, CSV por bloques y medición con `VmHWM` | PR #1 y #3 |
+| AI-09: registros PSP incompletos; las horas de E1 a E3 no se anotaron en su momento | Formato único y reconstrucción desde Git (PR #7); revisión de Carlos (PR #11 y #12); Carlos declaró después 8.5 h (PR #14, sin fusionar) | `docs/E3/calidad/cierre-auditoria.md` |
 
-Resultado con 216 000 filas: de 12.3 a 6.8 s (−45 %) y de 445 a 346 MB (−22 %),
-con salidas idénticas.
+**AI-09 sigue parcial:** las horas de Ian son una reconstrucción (cota inferior),
+las de Carlos se anotaron después del trabajo y no hubo estimaciones.
 
-## 4. Reducción de errores
+## 5. ¿Qué aprendimos de cada materia?
 
-El generador no inyecta atípicos en el consumo, así que toda marca de
-`atipico_consumo` es un falso positivo. Al revisarlas aparecieron dos grupos:
+**Ingeniería de Datos.** Optimizar exige medir antes y después con las mismas
+entradas y demostrar que el dato no cambió. Al perfilar vimos que la validación
+fila por fila y el tratamiento de atípicos concentraban gran parte del tiempo; en
+x60, la etapa de atípicos bajó de 7.48 a 0.14 s con perfilador. También que
+publicar es parte del pipeline: `dataset/` sale de un script que sólo acepta
+filas sintéticas y escribe un manifiesto con huellas.
 
-- **Consumos bajos en filas con desabasto.** El insumo se había agotado y el
-  pipeline subía ese consumo en `consumo_analisis`. Es decir, borraba la señal
-  que el proyecto quiere predecir.
-- **Consumos altos legítimos.** Vienen de la variación natural de la demanda.
+**Análisis Estadístico.** Una sola cifra no basta. Separar desarrollo y
+validación permitió sostener la mejora fuera de la semilla 42, y medir falsos
+positivos mostró un error que el F1 de atípicos de pacientes (0.894, sin cambio)
+no reflejaba. En el análisis multivariado (PCA, MANOVA y PERMANOVA), el turno
+cambió el perfil operativo pero no el riesgo de desabasto. Como los datos son
+sintéticos, esto valida el método, no describe una clínica.
 
-La primera corrección sacaba las filas sin stock también del cálculo de los
-límites, pero salió peor: la dispersión se achicaba y aparecían más falsos
-positivos (en la semilla 45 subieron de 32 a 52). La versión final calcula los
-límites igual que antes y sólo deja de marcar y recortar esas filas.
+**Calidad en Sistemas de Información.** La revisión encontró lo que el autor no
+vio: el datasheet vacío se detectó en el PR #2 antes de fusionar. En cambio,
+varios PR entraron sin aprobación registrada (hallazgo AI-11) y el registro PSP
+se dejó para después. En E4 queremos estimar antes de empezar, anotar el tiempo
+el mismo día y revisar cada PR.
 
-En las semillas de validación, los falsos positivos bajaron de 39.8 a 32.2 por
-semilla (−19 %) y las filas con desabasto alteradas de 38 a 0. Las demás
-métricas no cambiaron. Los consumos altos no se tocaron: distinguirlos
-requeriría ajustar el umbral al generador.
+## 6. Evidencias
 
-## 5. Evaluador de errores y revisión
+- Evaluador: [`src/e3/evaluar_errores.py`](../src/e3/evaluar_errores.py)
+- Datasheet: [`docs/E3/datasheet.md`](E3/datasheet.md)
+- Errores antes y después: [`e2.json`](E3/errores/e2.json) y [`e3.json`](E3/errores/e3.json)
+- Optimización: [`docs/E3/optimizacion.md`](E3/optimizacion.md)
+- Multivariado: [`docs/E3/multivariado.md`](E3/multivariado.md)
+- Calidad: [`cierre-auditoria.md`](E3/calidad/cierre-auditoria.md),
+  [`retrospectiva-psp.md`](E3/calidad/retrospectiva-psp.md) y
+  [`resumen_psp.md`](../calidad/resumen_psp.md)
 
-Carlos escribió `src/e3/evaluar_errores.py`. En la revisión se pidieron cuatro
-cambios:
+**Límites.** La autorización para usar registros reales sigue en trámite; ningún
+dato real se ha usado.
 
-- el datasheet estaba vacío;
-- faltaba la métrica de falsos positivos de consumo;
-- una semilla con falla se saltaba sin avisar;
-- sólo se guardaban promedios.
+## 7. Declaración de uso de IA
 
-Carlos los atendió.
-
-Al cerrar la etapa se notó que las métricas fusionadas de "e2" y de la versión
-optimizada salían idénticas, porque las dos se habían corrido con el código
-actual. Se regeneraron con el worktree del tag `e2` y con el código final, y se
-quitaron los archivos sustituidos. La lección: cuando se comparan versiones, hay
-que registrar de dónde salió el código de cada una.
-
-## 6. Dataset y licencias
-
-Plata y Oro están fuera de Git para que los datos reales nunca se suban por
-error. Por eso, antes de E3 un profesor podía regenerar el dataset, pero no
-verlo publicado. Se creó una carpeta aparte, `dataset/`, que llena
-`src/e3/publicar_dataset.py`. El script sólo acepta filas sintéticas, sin
-cuarentena y con columnas revisadas, y escribe un manifiesto con huellas
-SHA-256.
-
-Los términos de cada fuente se revisaron en su página oficial. Open-Meteo
-publica sus datos bajo CC BY 4.0. El INEGI y la DGE permiten el libre uso con
-atribución, pero con sus propios términos. Por eso la licencia va por partes:
-lo propio bajo CC BY 4.0 y los datos de terceros con sus términos de origen.
-
-## 7. Datasheet
-
-La primera versión de Carlos tenía la estructura de Gebru et al. Se corrigió
-para que describiera el dataset publicado:
-
-- el dataset es la semilla 42; las semillas 43 a 47 son sólo de evaluación;
-- el DENUE vino de la descarga masiva, no del API;
-- se agregó la regla nueva de atípicos;
-- la licencia quedó por partes;
-- se completaron las cifras reales y se quitaron los campos sin llenar.
-
-## 8. Análisis multivariado
-
-Ian hizo el análisis multivariado (PR #5, `docs/E3/multivariado.md`), con PCA,
-MANOVA, PERMANOVA y análisis discriminante sobre la Plata sintética. En
-resumen:
-
-- el turno cambia el perfil operativo, pero no el riesgo;
-- la familia tiene un efecto pequeño;
-- la unidad no muestra diferencia;
-- el riesgo vive en su propio eje, ligado a la cobertura de cada insumo.
-
-Igual que el resto de E3, esto valida el método; no describe una clínica real.
-
-## 9. Aporte de Carlos
-
-Carlos escribió el evaluador de errores con sus pruebas, la primera versión del
-datasheet y revisó los PR de optimización. El evaluador es la base de la
-sección de reducción de errores.
-
-## 10. Autorización
-
-La solicitud para usar registros de una unidad del IMSS en Colima sigue en
-trámite. La gestión formal la lleva el profesor, con las cartas y el compromiso
-de confidencialidad ya redactados. Ningún dato real se ha usado.
-
-## 11. Uso de asistente de IA
-
-Se usó **Claude Code (Anthropic)** como asistente para perfilar el pipeline,
-escribir código y pruebas, revisar PR y redactar documentación. Las decisiones
-(qué optimizar, qué regla de atípicos adoptar, cómo licenciar y qué publicar)
-las tomó el equipo, que revisó cada cambio y responde por el contenido.
-
-## 12. Lecciones y qué sigue
-
-- **Medir antes y después con el mismo arnés,** y guardar las huellas de las
-  salidas, evitó optimizar a ciegas y detectó a tiempo la subida de memoria.
-- **Una métrica contra la verdad conocida** convirtió una sospecha (marcas raras
-  de consumo) en un cambio medible y defendible.
-- **Cuando lleguen los datos reales,** el esquema tendrá que adaptarse:
-  - más unidades y un periodo de dos meses;
-  - conteo por cajas;
-  - campos de cantidad requerida, no surtida y solicitada.
-
-  El pipeline, las pruebas y los candados de publicación ya están listos para
-  ese cambio.
+Se usó **Claude Code (Anthropic)** como asistente en **programación, pruebas y
+redacción**: perfilado del pipeline, código y pruebas, revisión de PR y
+documentación, incluida esta relatoría. El equipo tomó las decisiones y responde
+por el contenido.
