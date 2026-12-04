@@ -49,7 +49,7 @@ def calcular_metricas(df_verdad: pd.DataFrame, df_plata: pd.DataFrame, df_cuaren
     tp = int((mask_atipico_verdad & mask_atipico_plata).sum())
     fp = int((~mask_atipico_verdad & mask_atipico_plata).sum())
     fn = int((mask_atipico_verdad & ~mask_atipico_plata).sum())
-    
+
     precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
     recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
     f1 = 2 * (precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
@@ -78,7 +78,7 @@ def calcular_metricas(df_verdad: pd.DataFrame, df_plata: pd.DataFrame, df_cuaren
 
 def evaluar_version(src_dir: str, version: str, dias: int, output_path: Path):
     resultados = {}
-    
+
     for semilla in range(42, 48):
         print(f"Evaluando semilla {semilla}...")
         filas, verdad, meta = generar_con_verdad(seed=semilla, dias=dias)
@@ -87,12 +87,12 @@ def evaluar_version(src_dir: str, version: str, dias: int, output_path: Path):
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp_path = Path(tmpdir)
             input_csv = tmp_path / f"bronce_{semilla}.csv"
-            reporte_json = tmp_path / f"_reporte_sintetico.json"
+            reporte_json = tmp_path / "_reporte_sintetico.json"
             escribir(filas, meta, input_csv, reporte_json)
 
             out_dir = tmp_path / f"salida_{semilla}"
             out_dir.mkdir()
-            
+
             plata_csv = out_dir / "plata.csv"
             reducido_csv = out_dir / "reducido.csv"
             cuarentena_csv = out_dir / "cuarentena.csv"
@@ -120,10 +120,10 @@ def evaluar_version(src_dir: str, version: str, dias: int, output_path: Path):
 
     # Cálculo de promedios
     df_res = pd.DataFrame(resultados).T
-    
+
     # Promedio global (42-47)
     prom_global = df_res.mean().round(4).to_dict()
-    
+
     # Promedio de validación (43-47)
     validacion_keys = [str(s) for s in range(43, 48)]
     prom_validacion = df_res.loc[validacion_keys].mean().round(4).to_dict()
@@ -144,7 +144,7 @@ def evaluar_version(src_dir: str, version: str, dias: int, output_path: Path):
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(final_json, f, indent=2, ensure_ascii=False)
-    
+
     print(f"Métricas guardadas en {output_path}")
     print(json.dumps(final_json["promedio_validacion"], indent=2))
 

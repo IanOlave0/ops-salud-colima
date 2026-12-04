@@ -14,7 +14,7 @@ class TestMetricasE3(unittest.TestCase):
             "personal_disponible": [5, 4, 3],
             "pacientes_atendidos": [10, 20, 15]
         })
-        
+
         # En plata, el registro 2 fue imputado (18 en vez de 20)
         # El registro 2 tiene pacientes_atendidos=50 (comparado con 20 real, es un atípico)
         # El registro 3 tiene atipico_consumo=1 (Falso positivo, porque el generador no inyecta ahí)
