@@ -1,8 +1,8 @@
 {
   "fuente": "https://www.gob.mx/salud/documentos/panorama-epidemiologico-de-dengue-2026",
-  "semanas_publicadas": 46,
-  "semanas_con_datos": 45,
-  "filas": 1440,
+  "semanas_publicadas": 47,
+  "semanas_con_datos": 46,
+  "filas": 1472,
   "fallidas": [],
   "detalle": {
     "44": {
@@ -14,6 +14,10 @@
       "estado": "ok"
     },
     "46": {
+      "entidades": 32,
+      "estado": "ok"
+    },
+    "47": {
       "entidades": 32,
       "estado": "ok"
     }
