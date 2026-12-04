@@ -17,7 +17,8 @@ de trabajo cuenta 30 min. Por eso:
 - **la exactitud de las estimaciones no se puede medir**: no se registró ninguna estimación.
 
 Los defectos de E1 a E3 también se reconstruyeron desde commits y PR, cada uno con su
-evidencia. Carlos debe revisar las filas que se le atribuyen (pendiente en PR #7).
+evidencia. Carlos revisó las filas que se le atribuyen el 3 de diciembre (PR #11); sus
+horas reales de E1 a E3 siguen pendientes de agregarse como filas `declarado`.
 
 ## Tiempo
 

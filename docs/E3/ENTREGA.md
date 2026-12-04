@@ -5,7 +5,9 @@
 **Capa:** Bronce → Plata → Oro, más el dataset publicado en `dataset/`
 **Fuente primaria:** autorización en trámite; el inventario es **sintético**
 (`es_sintetico=1`).
-**Estado:** E3 implementado; pendiente de revisión final, merge y tag `e3`.
+**Estado:** E3 entregado con el tag `e3` (`a075b20`, 3 de diciembre de 2026). La firma
+de Carlos como Quality Lead (PR #11) y esta actualización llegaron después del tag;
+el tag no se movió (plan SQA §9: una etiqueta no se mueve).
 
 ## 1. Alcance
 
