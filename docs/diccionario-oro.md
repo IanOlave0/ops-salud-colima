@@ -20,6 +20,7 @@ estatal en un formato legible; no se inventan semanas.
 | `anio`, `semana` | entero | Año y semana epidemiológica. Clave única |
 | `entidad` | texto | Siempre `Colima` |
 | `probables_2026` | entero | Casos probables de dengue **acumulados** en el año hasta esa semana (DGE) |
+| `probables_2026_nuevos` | decimal | Casos probables nuevos por semana: diferencia del acumulado con la semana anterior, dividida entre las semanas transcurridas. Faltante si es la primera semana observada (y no es la 1) o si la diferencia es negativa |
 | `confirmados_2026` | entero | Casos confirmados acumulados en el año |
 | `defunciones_2026` | entero | Defunciones confirmadas acumuladas en el año |
 | `temp_media_c` | decimal | Temperatura media semanal (°C), Open-Meteo, con imputación por mediana si faltaba |
@@ -27,7 +28,7 @@ estatal en un formato legible; no se inventan semanas.
 | `humedad_media_pct` | decimal | Humedad relativa media (%) |
 | `clima_disponible` | 0/1 | 0 si no hubo registro climático para la semana |
 | `posible_atipico` | 0/1 | 1 si alguna variable climática sale de IQR o del puntaje z robusto. Se marca, no se elimina |
-| `riesgo_dengue` | categoría | Rango de `probables_2026`: `sin_reportes` (0), `bajo` (1–10), `medio` (11–50), `alto` (> 50). **Ver hallazgo AI-03:** al usar el acumulado, queda en `alto` desde la semana 3 |
+| `riesgo_dengue` | categoría | Rango de `probables_2026_nuevos`: `sin_reportes` (0), `bajo` (1–10), `medio` (11–50), `alto` (> 50), `sin_dato` si falta. Umbrales operativos, no epidemiológicos. Corregido por el hallazgo AI-03: antes usaba el acumulado |
 
 ## `datos_oro/e2/publico/indicadores_farmacias_zona.csv` (E2)
 

@@ -134,8 +134,8 @@
       "plata_y_oro_fuera_de_git": true
     },
     "comprensibilidad": {
-      "columnas_oro": 44,
-      "documentadas": 44,
+      "columnas_oro": 45,
+      "documentadas": 45,
       "proporcion": 1.0,
       "sin_documentar": []
     },
@@ -147,8 +147,8 @@
     "eficiencia": {
       "semanal": {
         "filas": 45,
-        "bytes": 2932,
-        "bytes_por_fila": 65.2
+        "bytes": 3443,
+        "bytes_por_fila": 76.5
       },
       "farmacias": {
         "filas": 10,

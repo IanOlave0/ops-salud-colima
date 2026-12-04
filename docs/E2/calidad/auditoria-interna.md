@@ -53,6 +53,7 @@ las partes auditadas de Ian.
 - **Evidencia:** `src/integrar_publicos.py` (línea 327, igual en `e1`) clasifica `probables_2026`, un conteo **acumulado**. En Oro, 43 de 45 semanas salen `alto`; desde la semana 3 todas.
 - **Criterio:** ISO/IEC 25010, adecuación funcional (corrección); ISO/IEC 25012, exactitud semántica.
 - **Recomendación:** clasificar los casos nuevos de la semana (diferencia del acumulado) y regenerar el dataset y su manifiesto.
+- **Estado:** cerrado el 3 de diciembre; ver `docs/E3/calidad/cierre-auditoria.md`.
 
 ### AI-04 · Menor · Ocho columnas de Oro sin diccionario
 

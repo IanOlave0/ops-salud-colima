@@ -14,7 +14,7 @@
 | Archivo | Unidad | Filas | Columnas | Origen |
 |---|---|---|---|---|
 | `inventario_turno_sintetico.csv` | unidad × fecha × turno × insumo | 3 600 | 28 | Sintético, limpiado con `src/preprocesar_inventario.py` |
-| `colima_semanal.csv` | semana epidemiológica 1–46 de 2026 (falta la 35; no se inventan semanas) | 45 | 41 | DGE + Open-Meteo, integrado con `src/integrar_publicos.py` |
+| `colima_semanal.csv` | semana epidemiológica 1–46 de 2026 (falta la 35; no se inventan semanas) | 45 | 42 | DGE + Open-Meteo, integrado con `src/integrar_publicos.py` |
 | `farmacias_municipio.csv` | municipio de Colima | 10 | 18 | INEGI (DENUE 05/2026, Marco Geoestadístico 2025-12), `src/e2/` |
 
 Los archivos están en UTF-8, separados por comas, con fin de línea `\n`. Los
@@ -104,7 +104,8 @@ Clave única: `anio`, `semana`. Entidad Colima y clima de la ciudad de Colima.
 | `*_analisis` | decimal | Variable climática con imputación aplicada |
 | `*_minmax`, `*_zscore` | decimal | Escalados de la variable de análisis (y de `probables_2026`) |
 | `posible_atipico` | 0/1 | 1 si alguna variable climática es atípica por IQR (1.5×) o Z modificado (> 3.5); no se recorta |
-| `riesgo_dengue` | categoría | `sin_reportes` (0), `bajo` (1–10), `medio` (11–50), `alto` (> 50) según `probables_2026` |
+| `probables_2026_nuevos` | decimal | Casos probables nuevos por semana: diferencia del acumulado con la semana anterior, dividida entre las semanas transcurridas (la 36 reparte el hueco de la 35). Faltante si no se puede calcular |
+| `riesgo_dengue` | categoría | `sin_reportes` (0), `bajo` (1–10), `medio` (11–50), `alto` (> 50) según `probables_2026_nuevos`; `sin_dato` si falta. Umbrales operativos, no epidemiológicos. Antes del 3 de diciembre de 2026 se calculaba sobre el acumulado (hallazgo AI-03) |
 
 ### `farmacias_municipio.csv`
 

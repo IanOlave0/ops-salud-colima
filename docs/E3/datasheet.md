@@ -27,7 +27,7 @@ a E3).
 | Archivo | Una fila es | Filas | Columnas | Clave única |
 |---|---|---|---|---|
 | `inventario_turno_sintetico.csv` | un insumo en un turno de una unidad | 3 600 | 28 | `unidad_id`, `fecha`, `turno`, `insumo_id` |
-| `colima_semanal.csv` | una semana epidemiológica de 2026 en Colima | 45 | 41 | `anio`, `semana` |
+| `colima_semanal.csv` | una semana epidemiológica de 2026 en Colima | 45 | 42 | `anio`, `semana` |
 | `farmacias_municipio.csv` | un municipio de Colima | 10 | 18 | `zona_codigo` |
 
 El diccionario completo de columnas está en `dataset/README.md`.

@@ -10,8 +10,8 @@ hallazgos recibidos de otro equipo.
 |---|---|---|---|---|
 | AI-01 | Mayor | Plan SQA (IEEE 730), requerimientos, fiabilidad medida y revisión de seguridad | `docs/E1/calidad/` | **Cerrado** (tarde: 3 dic) |
 | AI-02 | Mayor | CI con cuatro jobs en cada push y PR: linter, pruebas con cobertura ≥ 60 %, puerta de datos, gitleaks y pip-audit | `.github/workflows/pruebas.yml`; corrida verde en la rama `feature/calidad-ian` | **Parcial:** CI cerrado; la protección de `main` espera decisión del equipo (ver abajo) |
-| AI-03 | Mayor | Clasificar los casos nuevos de la semana en vez del acumulado | Diagnóstico en `docs/E2/calidad/iso25012.md`; aviso en `docs/diccionario-oro.md` | **Abierto con plan:** cambia el dataset publicado; se hará en E4 |
-| AI-04 | Menor | Diccionario único de la capa Oro | `docs/diccionario-oro.md`; comprensibilidad 44 / 44 | **Cerrado** |
+| AI-03 | Mayor | Nueva columna `probables_2026_nuevos` (casos nuevos por semana) y `riesgo_dengue` calculado sobre ella. Dataset y manifiesto regenerados; sólo cambian esas dos columnas | `src/integrar_publicos.py`, 6 pruebas en `TestRiesgoDengue`; ahora 39 semanas `medio` y 6 `alto` (semanas 41 a 46) en vez de 43 `alto` | **Cerrado** |
+| AI-04 | Menor | Diccionario único de la capa Oro | `docs/diccionario-oro.md`; comprensibilidad 45 / 45 (incluye la columna nueva de AI-03) | **Cerrado** |
 | AI-05 | Mayor | Cron en el minuto 17 y corrida de respaldo 12 h después | `.github/workflows/bronce.yml` | **Cerrado; eficacia por verificar** con la bitácora al cierre de E4 |
 | AI-06 | Menor | `argparse` en `extract_clima.py` y `validar.py` | 17 / 17 scripts con `--help` | **Cerrado** |
 | AI-07 | Mayor | Auditoría manual de 3 semanas × 5 entidades contra los PDF de la DGE | `calidad/auditoria_exactitud_dengue.csv`: 150 / 150 | **Cerrado** |
@@ -20,7 +20,7 @@ hallazgos recibidos de otro equipo.
 | AI-10 | Menor | README con E3, CI y comandos de calidad | `README.md` | **Cerrado** |
 | AI-11 | Menor | Aprobación obligatoria antes de fusionar | Depende de la protección de rama (AI-02) | **Abierto:** misma decisión que AI-02 |
 
-**Resumen:** 6 cerrados, 2 parciales, 3 abiertos con plan, 0 críticos.
+**Resumen:** 7 cerrados, 2 parciales, 2 abiertos con plan, 0 críticos.
 
 ## Decisión pendiente: proteger `main` (AI-02 y AI-11)
 
