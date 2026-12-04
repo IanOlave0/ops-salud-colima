@@ -4,29 +4,73 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mapa multivariado (E3) · ops-salud-colima</title>
+  <link rel="preload" href="fuentes/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="estilos.css">
   <script>
-    // Aplica el tema guardado antes de pintar, para evitar parpadeo.
+    // Tema: ?tema= en la URL, luego la preferencia guardada; por defecto claro.
     (function () {
-      var t = new URLSearchParams(location.search).get("tema") || localStorage.getItem("tema");
-      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
-      document.documentElement.dataset.tema = t;
+      var t = new URLSearchParams(location.search).get("tema") || localStorage.getItem("tema") || "claro";
+      document.documentElement.dataset.tema = t === "oscuro" ? "oscuro" : "claro";
     })();
   </script>
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
-  <header class="barra">
-    <div>
-      <p class="sobretitulo">Observatorio ops-salud-colima · Entrega E3</p>
-      <h1>Mapa multivariado</h1>
-      <p class="subtitulo">¿El riesgo de desabasto se comporta distinto entre familias de insumo, turnos y unidades?</p>
-    </div>
-    <button id="btn-tema" class="boton-sec" type="button" aria-label="Cambiar entre modo claro y oscuro">Modo oscuro</button>
-  </header>
+<div class="app">
 
-  <main>
+  <!-- ============ Menú lateral ============ -->
+  <aside class="lateral" aria-label="Navegación del tablero">
+    <div class="marca">
+      <svg class="marca-logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor"/>
+        <circle cx="11" cy="20" r="2.6" class="marca-hueco"/>
+        <rect x="16.4" y="9.4" width="5.2" height="5.2" rx="1" class="marca-hueco"/>
+        <path d="M22 18.5l3 5.2h-6z" class="marca-hueco"/>
+      </svg>
+      <div>
+        <p class="marca-nombre">Observatorio</p>
+        <p class="marca-sub">ops-salud-colima</p>
+      </div>
+    </div>
+
+    <p class="lateral-titulo">Entrega E3 · Multivariado</p>
+    <nav class="menu">
+      <a href="#/resumen" data-vista="resumen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>Resumen</span>
+      </a>
+      <a href="#/mapa" data-vista="mapa">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><circle cx="8.5" cy="14.5" r="1.6"/><circle cx="12.5" cy="9.5" r="1.6"/><circle cx="17" cy="12.5" r="1.6"/><circle cx="18" cy="6" r="1.6"/></svg>
+        <span>Mapa</span>
+      </a>
+      <a href="#/perfiles" data-vista="perfiles">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5L12 21l9-4.5"/></svg>
+        <span>Perfiles</span>
+      </a>
+      <a href="#/evidencia" data-vista="evidencia">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg>
+        <span>Evidencia</span>
+      </a>
+    </nav>
+
+    <dl id="version" class="version" aria-label="Versión del análisis"></dl>
+  </aside>
+
+  <!-- ============ Contenido ============ -->
+  <main class="principal">
+    <header class="encabezado">
+      <div>
+        <p id="miga" class="miga">E3 · Resumen</p>
+        <h1 id="titulo-vista">Mapa multivariado</h1>
+        <p id="sub-vista" class="sub-vista"></p>
+      </div>
+      <button id="btn-tema" class="boton" type="button" aria-label="Cambiar entre modo claro y oscuro">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>
+        <span>Modo oscuro</span>
+      </button>
+    </header>
+
     <div id="error" class="aviso aviso-error" hidden></div>
 
     <section id="aviso-sintetico" class="aviso" hidden aria-label="Aviso de datos sintéticos">
@@ -35,77 +79,112 @@
         registros de la clínica. Sirve para validar el método; no describe todavía una clínica real.</p>
     </section>
 
-    <section aria-labelledby="t-hallazgos">
-      <h2 id="t-hallazgos">Hallazgos</h2>
-      <div id="tarjetas" class="tarjetas"></div>
-    </section>
-
-    <section aria-labelledby="t-mapa">
-      <h2 id="t-mapa">El mapa de perfiles</h2>
-      <div class="filtros" role="group" aria-label="Filtros del mapa">
-        <label>Unidad
-          <select id="f-unidad"></select>
-        </label>
-        <label>Familia
-          <select id="f-familia"></select>
-        </label>
-        <label>Perfil
-          <select id="f-perfil"></select>
-        </label>
-        <span id="conteo" class="conteo" aria-live="polite"></span>
+    <!-- ---------- Vista: Resumen ---------- -->
+    <div class="vista" id="vista-resumen" data-titulo="Mapa multivariado" data-sub="¿El riesgo de desabasto se comporta distinto entre familias de insumo, turnos y unidades?" hidden>
+      <div id="kpis" class="kpis"></div>
+      <div class="rejilla-2">
+        <article class="tarjeta anima">
+          <header class="tarjeta-enc">
+            <div>
+              <h2>Qué encontramos</h2>
+              <p class="tarjeta-sub">Lectura para el cliente, en orden de importancia</p>
+            </div>
+          </header>
+          <ol id="hallazgos" class="hallazgos"></ol>
+        </article>
+        <article class="tarjeta anima">
+          <header class="tarjeta-enc">
+            <div>
+              <h2>Vista rápida del mapa</h2>
+              <p class="tarjeta-sub">Cada punto es un insumo en una unidad, turno y semana</p>
+            </div>
+            <a class="boton" href="#/mapa">Abrir mapa
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </header>
+          <div id="mini-mapa" class="mini-mapa" role="img" aria-label="Vista previa del mapa de perfiles"></div>
+          <div id="mini-leyenda" class="mini-leyenda" aria-hidden="true"></div>
+        </article>
       </div>
-      <div class="pestanas" role="tablist" aria-label="Vista del mapa">
-        <button role="tab" id="tab-mapa" aria-selected="true" type="button">Mapa</button>
-        <button role="tab" id="tab-biplot" aria-selected="false" type="button">Biplot (qué variable empuja cada eje)</button>
-      </div>
-      <div id="grafica" class="grafica" role="img" aria-label="Diagrama de dispersión de los puntos sobre los dos primeros componentes"></div>
-      <p id="lectura-mapa" class="lectura"></p>
-      <p id="lectura-biplot" class="nota" hidden>Cada flecha es una variable original. Apunta hacia donde esa
-        variable crece; mientras más larga, más se parece al eje. Flechas en la misma dirección son variables que suben juntas.</p>
-      <div class="acciones">
-        <button id="btn-tabla" class="boton-sec" type="button" aria-expanded="false" aria-controls="tabla-datos">Ver datos</button>
-        <button id="btn-csv" class="boton-sec" type="button">Descargar CSV filtrado</button>
-      </div>
-      <div id="tabla-datos" class="tabla-scroll" hidden></div>
-    </section>
+    </div>
 
-    <section aria-labelledby="t-ejes">
-      <h2 id="t-ejes">Cómo leer los ejes</h2>
-      <div id="tabla-ejes" class="tabla-ancha"></div>
-    </section>
-
-    <section aria-labelledby="t-perfiles">
-      <h2 id="t-perfiles">Perfiles</h2>
-      <div id="tabla-perfiles" class="tabla-ancha"></div>
-      <p class="nota">Las columnas de turno cuentan cuántos puntos de cada perfil caen en cada turno.</p>
-    </section>
-
-    <section>
-      <details id="evidencia">
-        <summary><h2>¿Cómo sabemos que es cierto?</h2></summary>
-        <div class="evidencia-cuerpo">
-          <h3>MANOVA (efecto conjunto sobre las siete variables)</h3>
-          <div id="tabla-manova" class="tabla-ancha"></div>
-          <h3>PERMANOVA (confirmación sin supuesto de normalidad)</h3>
-          <div id="tabla-permanova" class="tabla-ancha"></div>
-          <p id="nota-supuestos"></p>
-          <div class="miniaturas">
-            <figure>
-              <a href="../docs/E3/figuras/scree.png" target="_blank" rel="noopener"><img src="../docs/E3/figuras/scree.png" alt="Gráfica de sedimentación: varianza explicada por cada componente"></a>
-              <figcaption>Varianza por componente (scree)</figcaption>
-            </figure>
-            <figure>
-              <a href="../docs/E3/figuras/qq_mahalanobis.png" target="_blank" rel="noopener"><img src="../docs/E3/figuras/qq_mahalanobis.png" alt="Gráfica Q-Q de distancias de Mahalanobis contra chi cuadrada"></a>
-              <figcaption>Q-Q de distancias de Mahalanobis</figcaption>
-            </figure>
+    <!-- ---------- Vista: Mapa ---------- -->
+    <div class="vista" id="vista-mapa" data-titulo="Mapa de perfiles" data-sub="Los dos ejes que resumen las siete variables operativas" hidden>
+      <article class="tarjeta anima">
+        <header class="tarjeta-enc">
+          <div>
+            <h2 id="titulo-grafica">Mapa PC1–PC2</h2>
+            <p id="lectura-mapa" class="tarjeta-sub"></p>
+            <p id="lectura-biplot" class="tarjeta-sub" hidden>Cada flecha es una variable original. Apunta hacia donde esa
+              variable crece; mientras más larga, más se parece al eje. Flechas en la misma dirección son variables que suben juntas.</p>
           </div>
+          <div class="segmentado" role="tablist" aria-label="Vista del mapa">
+            <button role="tab" id="tab-mapa" aria-selected="true" type="button">Mapa</button>
+            <button role="tab" id="tab-biplot" aria-selected="false" type="button">Biplot</button>
+          </div>
+        </header>
+        <div class="filtros" role="group" aria-label="Filtros del mapa">
+          <label>Unidad <select id="f-unidad"></select></label>
+          <label>Familia <select id="f-familia"></select></label>
+          <label>Perfil <select id="f-perfil"></select></label>
+          <span id="conteo" class="conteo" aria-live="polite"></span>
         </div>
-      </details>
-    </section>
+        <div id="grafica" class="grafica" role="img" aria-label="Diagrama de dispersión de los puntos sobre los dos primeros componentes"></div>
+        <div class="acciones">
+          <button id="btn-tabla" class="boton" type="button" aria-expanded="false" aria-controls="tabla-datos">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>
+            <span>Ver datos</span>
+          </button>
+          <button id="btn-csv" class="boton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            <span>Descargar CSV filtrado</span>
+          </button>
+        </div>
+        <div id="tabla-datos" class="tabla-scroll" hidden></div>
+      </article>
+    </div>
 
-    <p id="advertencia-final" class="nota final"></p>
+    <!-- ---------- Vista: Perfiles ---------- -->
+    <div class="vista" id="vista-perfiles" data-titulo="Perfiles y ejes" data-sub="Qué distingue a cada perfil y cómo leer los ejes del mapa" hidden>
+      <div id="perfiles" class="rejilla-2"></div>
+      <article class="tarjeta anima">
+        <header class="tarjeta-enc">
+          <div>
+            <h2>Cómo leer los ejes</h2>
+            <p class="tarjeta-sub">Cuánta información de las siete variables guarda cada eje</p>
+          </div>
+        </header>
+        <div id="ejes" class="ejes"></div>
+      </article>
+    </div>
+
+    <!-- ---------- Vista: Evidencia ---------- -->
+    <div class="vista" id="vista-evidencia" data-titulo="¿Cómo sabemos que es cierto?" data-sub="Las pruebas detrás de los hallazgos" hidden>
+      <div id="nota-supuestos" class="aviso aviso-neutro anima"></div>
+      <div class="rejilla-2">
+        <article class="tarjeta anima">
+          <header class="tarjeta-enc"><div><h2>MANOVA</h2><p class="tarjeta-sub">Efecto conjunto sobre las siete variables</p></div></header>
+          <div id="tabla-manova" class="tabla-ancha"></div>
+        </article>
+        <article class="tarjeta anima">
+          <header class="tarjeta-enc"><div><h2>PERMANOVA</h2><p class="tarjeta-sub">Confirmación sin supuesto de normalidad</p></div></header>
+          <div id="tabla-permanova" class="tabla-ancha"></div>
+        </article>
+      </div>
+      <div class="rejilla-2">
+        <figure class="tarjeta figura anima">
+          <a href="../docs/E3/figuras/scree.png" target="_blank" rel="noopener"><img src="../docs/E3/figuras/scree.png" alt="Gráfica de sedimentación: varianza explicada por cada componente" loading="lazy"></a>
+          <figcaption>Varianza por componente (scree)</figcaption>
+        </figure>
+        <figure class="tarjeta figura anima">
+          <a href="../docs/E3/figuras/qq_mahalanobis.png" target="_blank" rel="noopener"><img src="../docs/E3/figuras/qq_mahalanobis.png" alt="Gráfica Q-Q de distancias de Mahalanobis contra chi cuadrada" loading="lazy"></a>
+          <figcaption>Q-Q de distancias de Mahalanobis</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <p id="advertencia-final" class="advertencia"></p>
   </main>
-
-  <footer id="pie" class="pie"></footer>
+</div>
 </body>
 </html>
