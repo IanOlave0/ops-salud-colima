@@ -1,0 +1,586 @@
+{
+  "version": "e1-pronostico-v1",
+  "es_sintetico": true,
+  "serie": {
+    "insumo_id": "INS01",
+    "unidad_id": "U01",
+    "insumo_nombre": "Paracetamol 500 mg",
+    "variable": "existencia al cierre del día (turno nocturno)",
+    "inicio": "2026-07-01",
+    "fin": "2026-10-28",
+    "dias": 120,
+    "dias_entrenamiento": 106,
+    "dias_prueba": 14,
+    "media": 261.408333,
+    "de": 151.804468,
+    "min": 0.0,
+    "max": 495.0,
+    "dias_en_cero": 15,
+    "semanas_sin_surtido": 2,
+    "turnos_con_desabasto": 39
+  },
+  "descomposicion": {
+    "ceros": 15,
+    "multiplicativa_posible": false,
+    "corr_nivel_amplitud_semanal": -0.638944,
+    "modelo_elegido": "aditivo",
+    "fuerza_estacional_stl": 0.528419,
+    "fuerza_tendencia_stl": 0.378559,
+    "patron_semanal_medio": {
+      "Friday": -57.492594,
+      "Monday": 173.832995,
+      "Saturday": -132.760739,
+      "Sunday": -177.34173,
+      "Thursday": 5.681865,
+      "Tuesday": 120.28041,
+      "Wednesday": 67.735321
+    }
+  },
+  "estacionariedad": {
+    "nivel": {
+      "estadistico": -1.056398,
+      "p": 0.732143,
+      "rezagos": 13,
+      "estacionaria": false
+    },
+    "diferencia_1": {
+      "estadistico": -3.481517,
+      "p": 0.008475,
+      "rezagos": 13,
+      "estacionaria": true
+    },
+    "diferencia_7": {
+      "estadistico": -3.58436,
+      "p": 0.006067,
+      "rezagos": 7,
+      "estacionaria": true
+    },
+    "diferencia_1_y_7": {
+      "estadistico": -11.565265,
+      "p": 0.0,
+      "rezagos": 6,
+      "estacionaria": true
+    },
+    "d": 1,
+    "D": 1
+  },
+  "autocorrelacion": {
+    "banda_95": 0.178923,
+    "acf": [
+      1.0,
+      0.579753,
+      0.267519,
+      0.064881,
+      0.001222,
+      0.056589,
+      0.207888,
+      0.479823,
+      0.14922,
+      -0.067885,
+      -0.172712,
+      -0.157774,
+      -0.033291,
+      0.193997,
+      0.525798,
+      0.173159,
+      -0.079022,
+      -0.222417,
+      -0.233018,
+      -0.134158,
+      0.02783,
+      0.296198,
+      0.012412,
+      -0.180465,
+      -0.282821,
+      -0.272202,
+      -0.177105,
+      0.00736,
+      0.283121
+    ],
+    "pacf": [
+      1.0,
+      0.579753,
+      -0.103323,
+      -0.07055,
+      0.025499,
+      0.103961,
+      0.19812,
+      0.399484,
+      -0.604716,
+      0.057415,
+      0.056961,
+      0.022676,
+      0.133028,
+      0.220854,
+      0.199278,
+      -0.518376,
+      0.010055,
+      -0.005108,
+      -0.023878,
+      0.056943,
+      -0.069218,
+      -0.026688,
+      0.067751,
+      -0.040178,
+      -0.10059,
+      -0.01359,
+      -0.073803,
+      0.005877,
+      -0.038081
+    ],
+    "acf_dif7": [
+      1.0,
+      0.80496,
+      0.579188,
+      0.330441,
+      0.099538,
+      -0.132069,
+      -0.345296,
+      -0.521631,
+      -0.411935,
+      -0.281272,
+      -0.14033,
+      -0.019209,
+      0.090867,
+      0.199679,
+      0.278198,
+      0.199997,
+      0.110185,
+      0.023705,
+      -0.051375,
+      -0.103748,
+      -0.164267,
+      -0.195873,
+      -0.16802,
+      -0.137627,
+      -0.112676,
+      -0.094046,
+      -0.100737,
+      -0.092877,
+      -0.103715
+    ],
+    "pacf_dif7": [
+      1.0,
+      0.80496,
+      -0.195354,
+      -0.205577,
+      -0.126695,
+      -0.215543,
+      -0.212908,
+      -0.202669,
+      0.629827,
+      -0.089324,
+      -0.141378,
+      -0.03976,
+      -0.09748,
+      -0.019808,
+      -0.048651,
+      0.217027,
+      -0.050928,
+      -0.056635,
+      -0.068343,
+      0.001046,
+      -0.026614,
+      0.003439,
+      -0.089331,
+      -0.077299,
+      -0.023536,
+      -0.083218,
+      -0.063363,
+      -0.03045,
+      -0.027255
+    ],
+    "rezagos_significativos_acf": [
+      1,
+      2,
+      6,
+      7,
+      13,
+      14,
+      17,
+      18,
+      21,
+      23,
+      24,
+      25,
+      28
+    ],
+    "rezagos_significativos_pacf": [
+      1,
+      6,
+      7,
+      8,
+      13,
+      14,
+      15
+    ],
+    "rezagos_significativos_acf_dif7": [
+      1,
+      2,
+      3,
+      6,
+      7,
+      8,
+      9,
+      13,
+      14,
+      15,
+      21
+    ],
+    "rezagos_significativos_pacf_dif7": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8,
+      15
+    ],
+    "ccf_consumo_pacientes": {
+      "-7": -0.123885,
+      "-6": -0.111662,
+      "-5": -0.16749,
+      "-4": -0.235565,
+      "-3": -0.106911,
+      "-2": -0.036805,
+      "-1": 0.059417,
+      "0": 0.390815,
+      "1": 0.051399,
+      "2": 0.208161,
+      "3": -0.07131,
+      "4": -0.013586,
+      "5": 0.07356,
+      "6": 0.08018,
+      "7": 0.023153
+    },
+    "dias_excluidos_ccf_por_desabasto": 15
+  },
+  "modelos": {
+    "SES": {
+      "especificacion": "ETS(A,N,N)",
+      "parametros": {
+        "smoothing_level": 0.787065
+      }
+    },
+    "Holt": {
+      "especificacion": "ETS(A,A,N)",
+      "aic_variantes": {
+        "ETS(A,A,N)": 1353.352538,
+        "ETS(A,Ad,N)": 1355.043805
+      },
+      "parametros": {
+        "smoothing_level": 0.787101,
+        "smoothing_trend": 7.9e-05
+      }
+    },
+    "Holt-Winters": {
+      "especificacion": "ETS(A,N,A)",
+      "aic_variantes": {
+        "ETS(A,N,A)": 1199.305855,
+        "ETS(A,A,A)": 1207.433934,
+        "ETS(A,Ad,A)": 1254.885396
+      },
+      "parametros": {
+        "smoothing_level": 0.9999,
+        "smoothing_seasonal": 5.4e-05
+      }
+    },
+    "SARIMA": {
+      "especificacion": "SARIMA(0, 1, 0)x(1, 1, 1)7",
+      "orden": [
+        0,
+        1,
+        0
+      ],
+      "orden_estacional": [
+        1,
+        1,
+        1
+      ],
+      "top5_aic": [
+        {
+          "orden": [
+            0,
+            1,
+            0
+          ],
+          "estacional": [
+            1,
+            1,
+            1
+          ],
+          "aic": 1093.508465
+        },
+        {
+          "orden": [
+            1,
+            1,
+            0
+          ],
+          "estacional": [
+            1,
+            1,
+            1
+          ],
+          "aic": 1095.224626
+        },
+        {
+          "orden": [
+            0,
+            1,
+            1
+          ],
+          "estacional": [
+            1,
+            1,
+            1
+          ],
+          "aic": 1095.260046
+        },
+        {
+          "orden": [
+            0,
+            1,
+            0
+          ],
+          "estacional": [
+            1,
+            1,
+            0
+          ],
+          "aic": 1095.751828
+        },
+        {
+          "orden": [
+            0,
+            1,
+            2
+          ],
+          "estacional": [
+            1,
+            1,
+            1
+          ],
+          "aic": 1096.705407
+        }
+      ],
+      "parametros": {
+        "ar.S.L7": -0.657106,
+        "ma.S.L7": -0.272827,
+        "sigma2": 3608.883353
+      }
+    }
+  },
+  "prueba": {
+    "SES": {
+      "especificacion": "ETS(A,N,N)",
+      "aic": 1349.343334,
+      "MAE": 107.241976,
+      "RMSE": 128.464797,
+      "MAPE": 0.463621,
+      "dias_excluidos_mape": 0,
+      "MASE": 0.982233,
+      "cobertura_ip95": 1.0
+    },
+    "Holt": {
+      "especificacion": "ETS(A,A,N)",
+      "aic": 1353.352538,
+      "MAE": 106.545429,
+      "RMSE": 127.417531,
+      "MAPE": 0.459409,
+      "dias_excluidos_mape": 0,
+      "MASE": 0.975853,
+      "cobertura_ip95": 1.0
+    },
+    "Holt-Winters": {
+      "especificacion": "ETS(A,N,A)",
+      "aic": 1199.305855,
+      "MAE": 22.311539,
+      "RMSE": 24.835692,
+      "MAPE": 0.083968,
+      "dias_excluidos_mape": 0,
+      "MASE": 0.204352,
+      "cobertura_ip95": 1.0
+    },
+    "SARIMA": {
+      "especificacion": "SARIMA(0, 1, 0)x(1, 1, 1)7",
+      "aic": 1093.508465,
+      "MAE": 44.596614,
+      "RMSE": 51.69497,
+      "MAPE": 0.146896,
+      "dias_excluidos_mape": 0,
+      "MASE": 0.408462,
+      "cobertura_ip95": 1.0
+    }
+  },
+  "referencia_ingenuo_estacional": {
+    "MAE": 74.928571,
+    "RMSE": 97.635986,
+    "MAPE": 0.339994,
+    "dias_excluidos_mape": 0,
+    "MASE": 0.686273
+  },
+  "criterio_seleccion": "menor RMSE en los 14 días de prueba",
+  "ganador": "Holt-Winters",
+  "residuos_ganador_entrenamiento": {
+    "ljung_box": {
+      "7": {
+        "Q": 12.614998,
+        "p": 0.082063
+      },
+      "14": {
+        "Q": 25.66255,
+        "p": 0.028563
+      }
+    },
+    "ljung_box_aprobado": false,
+    "arch_LM": 16.060942,
+    "arch_p": 0.024565,
+    "varianza_estable": false,
+    "shapiro_p": 0.0,
+    "media": 0.458641,
+    "de": 64.377324,
+    "error_abs_medio_semanas_sin_surtido": 84.81306,
+    "error_abs_medio_semanas_normales": 24.250168
+  },
+  "residuos_ganador_serie_completa": {
+    "ljung_box": {
+      "7": {
+        "Q": 14.291255,
+        "p": 0.046237
+      },
+      "14": {
+        "Q": 29.239905,
+        "p": 0.009696
+      }
+    },
+    "ljung_box_aprobado": false,
+    "arch_LM": 18.076498,
+    "arch_p": 0.01163,
+    "varianza_estable": false,
+    "shapiro_p": 0.0,
+    "media": 0.394108,
+    "de": 60.269264
+  },
+  "sensibilidad_intervencion": {
+    "especificacion": "SARIMAX(1, 1, 0)x(1, 1, 0)7 + semana_sin_surtido",
+    "aic": 1009.16231,
+    "coef_intervencion": -238.209702,
+    "MAE": 72.018826,
+    "RMSE": 85.338251,
+    "MAPE": 0.217322,
+    "dias_excluidos_mape": 0,
+    "MASE": 0.659623,
+    "ljung_box_p": {
+      "7": 0.217752,
+      "14": 0.555919
+    },
+    "ljung_box_aprobado": true,
+    "arch_p": 0.004122
+  },
+  "pronostico": [
+    {
+      "fecha": "2026-10-29",
+      "media": 337.359468,
+      "inf": 222.237219,
+      "sup": 452.481716
+    },
+    {
+      "fecha": "2026-10-30",
+      "media": 288.243546,
+      "inf": 125.444241,
+      "sup": 451.042851
+    },
+    {
+      "fecha": "2026-10-31",
+      "media": 240.860959,
+      "inf": 41.476669,
+      "sup": 440.24525
+    },
+    {
+      "fecha": "2026-11-01",
+      "media": 191.365586,
+      "inf": -38.861643,
+      "sup": 421.592815
+    },
+    {
+      "fecha": "2026-11-02",
+      "media": 494.601449,
+      "inf": 237.200868,
+      "sup": 752.002029
+    },
+    {
+      "fecha": "2026-11-03",
+      "media": 441.531532,
+      "inf": 159.564264,
+      "sup": 723.4988
+    },
+    {
+      "fecha": "2026-11-04",
+      "media": 386.999651,
+      "inf": 82.440918,
+      "sup": 691.558384
+    },
+    {
+      "fecha": "2026-11-05",
+      "media": 337.359468,
+      "inf": 11.770664,
+      "sup": 662.948271
+    },
+    {
+      "fecha": "2026-11-06",
+      "media": 288.243546,
+      "inf": -57.094767,
+      "sup": 633.581859
+    },
+    {
+      "fecha": "2026-11-07",
+      "media": 240.860959,
+      "inf": -123.156941,
+      "sup": 604.87886
+    },
+    {
+      "fecha": "2026-11-08",
+      "media": 191.365586,
+      "inf": -190.419057,
+      "sup": 573.150229
+    },
+    {
+      "fecha": "2026-11-09",
+      "media": 494.601449,
+      "inf": 95.840875,
+      "sup": 893.362022
+    },
+    {
+      "fecha": "2026-11-10",
+      "media": 441.531532,
+      "inf": 26.488791,
+      "sup": 856.574273
+    },
+    {
+      "fecha": "2026-11-11",
+      "media": 386.999651,
+      "inf": -43.71018,
+      "sup": 817.709482
+    }
+  ],
+  "cliente": {
+    "insumo": "Paracetamol 500 mg",
+    "unidad": "U01",
+    "nivel_seguridad_unidades": 50.071429,
+    "primer_dia_media_bajo_seguridad": null,
+    "primer_dia_ip_inferior_bajo_seguridad": "2026-10-31",
+    "existencia_ultimo_dia": 387.0,
+    "escenario_sin_surtido_dias_hasta_cero": 7,
+    "frase": "Pronóstico de Paracetamol 500 mg en la unidad U01 para los próximos 14 días (modelo Holt-Winters). Lo más probable es que la existencia se mantenga arriba de 50 unidades (un día de consumo). En el peor escenario razonable (límite inferior del intervalo al 95 %) podría pasar desde el 2026-10-31: conviene confirmar el pedido antes de esa fecha. El pronóstico supone que el pedido semanal llega; si el pedido falla, las 387 unidades actuales alcanzan para unos 7 días."
+  },
+  "figuras": [
+    "serie.png",
+    "descomposicion.png",
+    "acf_pacf_ccf.png",
+    "comparacion_modelos.png",
+    "residuos_ganador.png",
+    "pronostico.png"
+  ]
+}
