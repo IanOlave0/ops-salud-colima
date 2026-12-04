@@ -6,7 +6,7 @@
 | Criterios | ISO/IEC 25010:2023, ISO/IEC 25012:2008, rúbrica de Calidad E1 y objetivos OC-1 a OC-3 de E0 |
 | Fecha | 3 de diciembre de 2026 |
 | Preparó | Ian Olave, con asistencia de Claude Code (asistente de IA) para correr las mediciones y redactar |
-| Revisa y firma | Carlos Ramírez (Quality Lead): **pendiente** |
+| Revisa y firma | Carlos Ramírez (Quality Lead): revisado el 2026-12-03 |
 
 ## Por qué es una auditoría interna
 
