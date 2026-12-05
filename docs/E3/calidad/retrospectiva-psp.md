@@ -12,24 +12,26 @@ agrupan en sesiones (huecos de menos de 90 min) y cada sesión suma 30 min previ
 al primer commit. Es una **cota inferior**: un commit grande hecho después de horas
 de trabajo cuenta 30 min. Por eso:
 
-- las horas de E1 a E3 están subestimadas (E1 sale en 0.5 h por persona aunque fue el pipeline completo);
+- las horas reconstruidas de E1 a E3 están subestimadas (E1 sale en 0.5 h por persona aunque fue el pipeline completo);
 - los defectos por hora salen inflados y **no se pueden comparar** con E0;
 - **la exactitud de las estimaciones no se puede medir**: no se registró ninguna estimación.
 
 Los defectos de E1 a E3 también se reconstruyeron desde commits y PR, cada uno con su
-evidencia. Carlos revisó las filas que se le atribuyen el 3 de diciembre (PR #11); sus
-horas reales de E1 a E3 siguen pendientes de agregarse como filas `declarado`.
+evidencia. Carlos revisó las filas que se le atribuyen el 3 de diciembre (PR #11). El 4 de
+diciembre sustituyó sus horas reconstruidas de E1 a E3 por sus horas reales, marcadas
+`declarado`: se anotaron después del trabajo, no el mismo día. Las de Ian siguen
+reconstruidas.
 
 ## Tiempo
 
-| Entrega | Ian (h) | Carlos (h) | Origen |
+| Entrega | Ian (h) | Carlos (h) | Origen (Ian / Carlos) |
 |---|---|---|---|
 | E0 | 5.5 | 5.5 | Declarado |
-| E1 | 0.5 | 0.5 | Reconstruido, cota inferior |
-| E2 | 1.5 | 0.6 | Reconstruido, cota inferior |
-| E3 | 3.3 | 2.3 | Reconstruido, cota inferior |
+| E1 | 0.5 | 1.25 | Reconstruido, cota inferior / Declarado después |
+| E2 | 1.5 | 3.5 | Reconstruido, cota inferior / Declarado después |
+| E3 | 3.3 | 3.75 | Reconstruido, cota inferior / Declarado después |
 
-**Tiempo por fase en E0 (único dato confiable).** Ian: 53 % código, 21 %
+**Tiempo por fase en E0 (único dato registrado en su momento).** Ian: 53 % código, 21 %
 planeación, 15 % documentación y 11 % entorno. Carlos: 64 % documentación, 36 % planeación. Ninguno
 registró tiempo de diseño ni de revisión: el diseño se hizo mientras se programaba.
 
@@ -79,7 +81,7 @@ encontraron corriendo pruebas y métricas, más caro que en una revisión.
 
 | Aspecto | E0 | E3 |
 |---|---|---|
-| Registro de tiempo | Declarado, por actividad | Ninguno (reconstruido después) |
+| Registro de tiempo | Declarado, por actividad | Ninguno en el momento (Ian: reconstruido; Carlos: declarado después) |
 | Registro de defectos | Al momento, con causa | Reconstruido desde commits |
 | Dónde se encuentran los defectos de Ian | Pruebas | Pruebas |
 | Dónde se encuentran los defectos de Carlos | Documentación | Revisión |

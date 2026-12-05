@@ -12,18 +12,18 @@ Generado por `python src/e3/psp.py resumir` a partir de `calidad/tiempo-*.csv` y
 | Entrega | Horas | % reconstruido | Defectos | Defectos/h | Yield antes de pruebas | Min. medios de corrección |
 |---|---|---|---|---|---|---|
 | e0 | 5.5 | 0% | 3 | 0.55 | 33% | 15.0 |
-| e1 | 0.5 | 100% | 3 | 6.0 | 100% | — |
-| e2 | 0.62 | 100% | 4 | 6.49 | 100% | — |
-| e3 | 2.25 | 100% | 10 | 4.44 | 100% | — |
+| e1 | 1.25 | 0% | 3 | 2.4 | 100% | — |
+| e2 | 3.5 | 0% | 4 | 1.14 | 100% | — |
+| e3 | 3.75 | 0% | 10 | 2.67 | 100% | — |
 
 **Tiempo por fase (minutos)**
 
 | Entrega | planeacion | diseno | codigo | revision | pruebas | documentacion | entorno |
 |---|---|---|---|---|---|---|---|
 | e0 | 120 | 0 | 0 | 0 | 0 | 210 | 0 |
-| e1 | 0 | 0 | 30 | 0 | 0 | 0 | 0 |
-| e2 | 0 | 0 | 34 | 0 | 0 | 3 | 0 |
-| e3 | 0 | 0 | 30 | 0 | 30 | 4 | 71 |
+| e1 | 0 | 0 | 75 | 0 | 0 | 0 | 0 |
+| e2 | 0 | 0 | 170 | 0 | 0 | 40 | 0 |
+| e3 | 0 | 0 | 90 | 0 | 70 | 45 | 20 |
 
 **Defectos: fase en que se eliminaron**
 

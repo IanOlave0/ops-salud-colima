@@ -16,7 +16,7 @@ hallazgos recibidos de otro equipo.
 | AI-06 | Menor | `argparse` en `extract_clima.py` y `validar.py` | 17 / 17 scripts con `--help` | **Cerrado** |
 | AI-07 | Mayor | Auditoría manual de 3 semanas × 5 entidades contra los PDF de la DGE | `calidad/auditoria_exactitud_dengue.csv`: 150 / 150 | **Cerrado** |
 | AI-08 | Menor | Dividir las funciones de validación en una por regla | Medición en `docs/E2/calidad/iso25010.md` | **Abierto con plan:** después de E4, para no tocar código validado de E3 |
-| AI-09 | Mayor | Registros PSP en formato único, tiempo reconstruido desde Git (marcado como tal) y defectos de E1 a E3 con su evidencia | PR #7, `calidad/resumen_psp.md` | **Parcial:** Carlos revisó sus filas el 3 de diciembre (PR #11); las horas siguen reconstruidas (cota inferior) hasta que agregue las reales |
+| AI-09 | Mayor | Registros PSP en formato único, tiempo reconstruido desde Git (marcado como tal) y defectos de E1 a E3 con su evidencia | PR #7, `calidad/resumen_psp.md` | **Parcial:** Carlos revisó sus filas el 3 de diciembre (PR #11); el 4 de diciembre declaró sus horas de E1 a E3 (anotadas después); las de Ian siguen reconstruidas (cota inferior) y no hay estimaciones |
 | AI-10 | Menor | README con E3, CI y comandos de calidad | `README.md` | **Cerrado** |
 | AI-11 | Menor | Aprobación obligatoria antes de fusionar | Depende de la protección de rama (AI-02) | **Abierto:** misma decisión que AI-02 |
 
