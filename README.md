@@ -2,7 +2,7 @@
 
 **Observatorio de presión operativa en salud de primer nivel — Colima**
 
-Repositorio del proyecto integrador. Entregas **E0–E3** (tags `e0`, `e1`, `e2`; `e3` al cerrar los PR de E3).
+Repositorio del proyecto integrador. Entregas **E0–E4** (tags `e0` a `e4`). Reporte final: [`docs/reporte-final.pdf`](docs/reporte-final.pdf).
 
 ---
 
@@ -213,3 +213,4 @@ Code: MIT — see `LICENSE`. Dataset in `dataset/`: see `dataset/LICENSE.md`.
 - E1: `docs/E1/ENTREGA.md`
 - E2: `docs/E2/ENTREGA.md`
 - E3: `docs/E3/ENTREGA.md`
+- E4: `docs/E4/ENTREGA.md` y `docs/reporte-final.pdf`
