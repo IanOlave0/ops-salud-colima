@@ -400,7 +400,15 @@ el tiempo el mismo día y a pedir revisión de cada PR antes de fusionar.
 
 ### Carlos Ramirez
 
-*Pendiente: reflexión de Carlos sobre las tres materias.*
+En Ingeniería de Datos aprendí que un script que corre no garantiza datos
+confiables: mi prototipo de E1 escribía el CSV antes de validar y calculaba las
+banderas después de imputar, y en E2 hubo duplicados y problemas de linaje. Por eso
+importan las capas, la cuarentena y conservar el origen de cada dato. En Estadística,
+al construir el evaluador de errores, aprendí que un solo promedio esconde
+problemas: hacen falta resultados por semilla, validación y falsos positivos, y con
+datos sintéticos sólo se evalúa el método. En Calidad aprendí que la revisión de
+otra persona detiene defectos que el autor no ve, y que dejé el tiempo para después.
+Voy a estimar antes de empezar, registrar el mismo día y revisar cada cambio.
 
 ## 7. Evidencias
 

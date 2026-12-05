@@ -15,7 +15,7 @@ el desabasto de ninguna clínica.
 | Reporte final (PDF): documentación técnica, relatoría final y modelo de negocio | [`docs/reporte-final.pdf`](../reporte-final.pdf) (fuente: [`reporte-final.md`](../reporte-final.md)) | ✅ |
 | Reporte técnico (base de la parte I) | [`docs/E4/reporte-tecnico.md`](reporte-tecnico.md) | ✅ |
 | Guía para reproducir y operar | [`reporte-final.md`](../reporte-final.md), parte I §9 | ✅ |
-| Relatoría final E0 a E4 | [`reporte-final.md`](../reporte-final.md), parte II | ⏳ falta la reflexión de Carlos |
+| Relatoría final E0 a E4 | [`reporte-final.md`](../reporte-final.md), parte II | ✅ |
 | Modelo de negocio: cliente, precio y costo de operar | [`reporte-final.md`](../reporte-final.md), parte III | ✅ con supuestos declarados |
 | Tablero (cuatro vistas, local) | [`tablero/`](../../tablero/) · `python tablero/servir.py` | ✅ |
 | Pitch y demo en vivo (Demo Day, 2 de diciembre) | — | ❌ el Demo Day no se realizó |
