@@ -92,7 +92,7 @@ Objetivos definidos en `docs/E0/propuesta.md` §6:
 - [x] Workflow verificado en la nube (corrida exitosa)
 - [x] Tag `e0` creado
 - [x] Entrevista formal de 15 min documentada
-- [x] Agregar a los 3 profesores como colaboradores
+- [x] Agregar como colaboradores a los profesores de Ingeniería de Datos y Análisis Estadístico (la de Calidad no se agregó)
 - [x] Registrar el enlace en el formulario oficial
 
 ### Comandos pendientes

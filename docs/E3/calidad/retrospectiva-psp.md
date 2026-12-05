@@ -6,13 +6,14 @@ PR #7). Escrita el 3 de diciembre de 2026.
 
 ## Advertencia sobre los datos
 
-Sólo E0 tiene tiempo **declarado**. En E1, E2 y E3 nadie registró tiempo. El tiempo
-de esas entregas se **reconstruyó desde Git**: los commits de cada persona se
+Sólo E0 tiene tiempo registrado en el momento. En E1, E2 y E3 nadie lo registró:
+las horas de Ian se **reconstruyeron desde Git** y las de Carlos las **declaró él
+después del trabajo**. En la reconstrucción, los commits de cada persona se
 agrupan en sesiones (huecos de menos de 90 min) y cada sesión suma 30 min previos
 al primer commit. Es una **cota inferior**: un commit grande hecho después de horas
 de trabajo cuenta 30 min. Por eso:
 
-- las horas reconstruidas de E1 a E3 están subestimadas (E1 sale en 0.5 h por persona aunque fue el pipeline completo);
+- las horas reconstruidas de Ian están subestimadas (su E1 sale en 0.5 h aunque fue el pipeline completo);
 - los defectos por hora salen inflados y **no se pueden comparar** con E0;
 - **la exactitud de las estimaciones no se puede medir**: no se registró ninguna estimación.
 
@@ -30,6 +31,9 @@ reconstruidas.
 | E1 | 0.5 | 1.25 | Reconstruido, cota inferior / Declarado después |
 | E2 | 1.5 | 3.5 | Reconstruido, cota inferior / Declarado después |
 | E3 | 3.3 | 3.75 | Reconstruido, cota inferior / Declarado después |
+
+**Las columnas no son comparables:** una es cota inferior y la otra es memoria
+declarada después. No sirven para comparar cuánto trabajó cada uno.
 
 **Tiempo por fase en E0 (único dato registrado en su momento).** Ian: 53 % código, 21 %
 planeación, 15 % documentación y 11 % entorno. Carlos: 64 % documentación, 36 % planeación. Ninguno
