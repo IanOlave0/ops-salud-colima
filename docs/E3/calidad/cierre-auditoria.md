@@ -12,7 +12,7 @@ hallazgos recibidos de otro equipo.
 | AI-02 | Mayor | CI con cuatro jobs en cada push y PR: linter, pruebas con cobertura ≥ 60 %, puerta de datos, gitleaks y pip-audit | `.github/workflows/pruebas.yml`; corrida verde en la rama `feature/calidad-ian` | **Parcial:** CI cerrado; la protección de `main` espera decisión del equipo (ver abajo) |
 | AI-03 | Mayor | Nueva columna `probables_2026_nuevos` (casos nuevos por semana) y `riesgo_dengue` calculado sobre ella. Dataset y manifiesto regenerados; sólo cambian esas dos columnas | `src/integrar_publicos.py`, 6 pruebas en `TestRiesgoDengue`; ahora 39 semanas `medio` y 6 `alto` (semanas 41 a 46) en vez de 43 `alto` | **Cerrado** |
 | AI-04 | Menor | Diccionario único de la capa Oro | `docs/diccionario-oro.md`; comprensibilidad 45 / 45 (incluye la columna nueva de AI-03) | **Cerrado** |
-| AI-05 | Mayor | Cron en el minuto 17 y corrida de respaldo 12 h después | `.github/workflows/bronce.yml` | **Cerrado; eficacia por verificar** con la bitácora al cierre de E4 |
+| AI-05 | Mayor | Cron en el minuto 17 y corrida de respaldo 12 h después | `.github/workflows/bronce.yml` | **Cerrado; eficacia verificada en parte** (8 dic): 4 de 4 ranuras atendidas desde el cambio, latencia máxima 14 h; la mediana sigue en ~8 h. Ver `docs/E1/calidad/fiabilidad.md` |
 | AI-06 | Menor | `argparse` en `extract_clima.py` y `validar.py` | 17 / 17 scripts con `--help` | **Cerrado** |
 | AI-07 | Mayor | Auditoría manual de 3 semanas × 5 entidades contra los PDF de la DGE | `calidad/auditoria_exactitud_dengue.csv`: 150 / 150 | **Cerrado** |
 | AI-08 | Menor | Dividir las funciones de validación en una por regla | Medición en `docs/E2/calidad/iso25010.md` | **Abierto con plan:** después de E4, para no tocar código validado de E3 |

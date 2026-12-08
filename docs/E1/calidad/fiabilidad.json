@@ -1,5 +1,5 @@
 {
-  "corte": "2026-12-04T00:37:12Z",
+  "corte": "2026-12-08T23:21:38Z",
   "definiciones": {
     "ranura": "una por día a las 13:00 UTC",
     "plazo_h": 24.0,
@@ -28,29 +28,29 @@
     },
     "completa": {
       "inicio": "2026-11-11T13:00:00Z",
-      "fin": "2026-12-04T00:37:12Z",
-      "horas_observadas": 539.62,
-      "ejecuciones": 25,
-      "ejecuciones_exitosas": 25,
+      "fin": "2026-12-08T23:21:38Z",
+      "horas_observadas": 658.36,
+      "ejecuciones": 33,
+      "ejecuciones_exitosas": 33,
       "tasa_exito_ejecucion": 1.0,
-      "ranuras_medibles": 23,
-      "ranuras_atendidas": 22,
-      "cumplimiento_ranuras": 0.9565,
+      "ranuras_medibles": 28,
+      "ranuras_atendidas": 27,
+      "cumplimiento_ranuras": 0.9643,
       "fallas": 1,
       "horas_caidas": 2.45,
-      "mtbf_h": 537.17,
+      "mtbf_h": 655.91,
       "mttr_h": 2.45,
-      "disponibilidad": 0.9955,
+      "disponibilidad": 0.9963,
       "cumple_objetivo": true,
-      "latencia_mediana_h": 8.04,
+      "latencia_mediana_h": 8.1,
       "latencia_max_h": 22.49
     },
     "ultimos_14_dias": {
-      "inicio": "2026-11-20T00:37:12Z",
-      "fin": "2026-12-04T00:37:12Z",
+      "inicio": "2026-11-24T23:21:38Z",
+      "fin": "2026-12-08T23:21:38Z",
       "horas_observadas": 336.0,
-      "ejecuciones": 14,
-      "ejecuciones_exitosas": 14,
+      "ejecuciones": 18,
+      "ejecuciones_exitosas": 18,
       "tasa_exito_ejecucion": 1.0,
       "ranuras_medibles": 14,
       "ranuras_atendidas": 13,
@@ -192,6 +192,31 @@
       "ranura": "2026-12-03",
       "estado": "atendida",
       "latencia_h": 2.45
+    },
+    {
+      "ranura": "2026-12-04",
+      "estado": "atendida",
+      "latencia_h": 8.49
+    },
+    {
+      "ranura": "2026-12-05",
+      "estado": "atendida",
+      "latencia_h": 8.29
+    },
+    {
+      "ranura": "2026-12-06",
+      "estado": "atendida",
+      "latencia_h": 8.28
+    },
+    {
+      "ranura": "2026-12-07",
+      "estado": "atendida",
+      "latencia_h": 13.97
+    },
+    {
+      "ranura": "2026-12-08",
+      "estado": "en_plazo",
+      "latencia_h": null
     }
   ]
 }
