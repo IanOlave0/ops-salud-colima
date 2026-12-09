@@ -27,9 +27,11 @@ clínica de primer nivel?** Aplicamos tres análisis, uno por unidad del temario
 **Tres hallazgos para el cliente**, en lenguaje claro:
 
 1. **El inventario sigue un ciclo semanal predecible.** Con el modelo Holt-Winters,
-   el error típico a 14 días es de unas 25 unidades, cuando una clínica consume
-   unas 50 al día. El modelo no puede anticipar una semana en que el pedido no
-   llega. Por eso entregamos también un escenario sin surtido: las 387 unidades
+   el error típico del paracetamol en la unidad U01 a 14 días es de unas 25
+   unidades, la mitad de lo que ahí se consume en un día (unas 50). La
+   incertidumbre es amplia: en el peor caso razonable la existencia podría bajar de
+   50 unidades desde el 31 de octubre. El modelo no puede anticipar una semana en
+   que el pedido no llega. Por eso entregamos también un escenario sin surtido: las 387 unidades
    actuales alcanzan para unos 7 días.
 2. **La crisis de desabasto no depende del turno.** Los turnos son muy distintos en
    pacientes y consumo, pero las semanas de crisis afectan a los tres turnos por
@@ -51,6 +53,12 @@ multiplicativa no está definida con ceros. Además, la amplitud del ciclo no cr
 con el nivel (correlación media contra rango semanal = −0.64). La STL con periodo 7
 da una fuerza estacional de 0.53: el pedido llega el lunes y la existencia baja
 durante la semana.
+
+**Caracterización.** La serie va de 0 a 495 unidades (media 261), con 15 días en
+cero. La tendencia es débil (fuerza STL 0.38), el ciclo semanal es claro y el cambio
+más visible son las dos semanas sin surtido.
+
+![Existencia diaria de paracetamol en U01](E1/pronostico/figuras/serie.png){width=70%}
 
 **Estacionariedad y autocorrelación.**
 
@@ -78,6 +86,9 @@ días de prueba.
 SES y Holt no tienen componente estacional y fallan por más de 100 unidades.
 SARIMA y Holt-Winters mejoran a la referencia ingenua; Holt-Winters reduce su error a la cuarta parte.
 
+En SARIMA, d = 1 y D = 1 salen de las pruebas ADF, y los órdenes restantes del
+menor AIC: (0,1,0)×(1,1,1)₇ con 1093.5, seguido de (1,1,0)×(1,1,1)₇ con 1095.2.
+
 ![Comparación de los cuatro modelos en los 14 días de prueba](E1/pronostico/figuras/comparacion_modelos.png){width=62%}
 
 **Supuestos sobre los residuos del ganador.**
@@ -99,6 +110,25 @@ SARIMA con una variable para esas semanas deja residuos sin autocorrelación
 intervalo al 95 % debe leerse como aproximado: supone residuos normales y de
 varianza constante, y no lo son. Por eso el pronóstico va acompañado del escenario
 sin surtido.
+
+**Pronóstico e intervalo de predicción al 95 %** (unidades de paracetamol):
+
+| Fecha | Pronóstico | Intervalo al 95 % |
+|---|---|---|
+| 29 oct | 337 | 222 a 452 |
+| 31 oct | 241 | 41 a 440 |
+| 2 nov (llega el pedido) | 495 | 237 a 752 |
+| 8 nov | 191 | 0 a 573 |
+| 11 nov | 387 | 0 a 818 |
+
+Un límite inferior negativo se lee como cero. El intervalo se ensancha con los días:
+la primera semana sirve para decidir, la segunda solo orienta.
+
+![Pronóstico a 14 días con su intervalo](E1/pronostico/figuras/pronostico.png){width=70%}
+
+**Para el cliente:** lo más probable es que la existencia se mantenga arriba de 50
+unidades (un día de consumo), pero conviene confirmar el pedido antes del 31 de
+octubre. Si el pedido falla, las 387 unidades actuales alcanzan para unos 7 días.
 
 ## 2. Experimento factorial sobre el pipeline (unidad 4)
 
@@ -145,7 +175,14 @@ interacción útil: Copy-on-Write baja 15 % la memoria en e3 y casi nada en e2 (
 | Bloque | | p = 0.43, no significativo |
 
 **Completo contra fraccionado.** La fracción 2⁴⁻¹ con D = ABC (I = ABCD,
-resolución IV) usa la mitad de las corridas. Estima casi igual los efectos
+resolución IV) usa 8 de los 16 tratamientos y 24 de las 48 corridas (50 % menos).
+Sus alias son:
+
+| Efectos principales | Interacciones dobles |
+|---|---|
+| A = BCD, B = ACD, C = ABD, D = ABC | AB = CD, AC = BD, AD = BC |
+
+La fracción estima casi igual los efectos
 principales (A: −0.596 contra −0.594 del completo). El costo se ve en AB = CD: la
 fracción da −0.005, que es la suma de AB (−0.011) y CD (+0.006), y no puede
 separarlos.
@@ -195,12 +232,16 @@ corresponder a sus cargas.
 
 **MANOVA y PERMANOVA.**
 
-| Efecto | Pillai | p | η² parcial | PERMANOVA p |
-|---|---|---|---|---|
-| Turno | 1.124 | < 0.001 | 0.56 | 0.001 |
-| Familia | 0.052 | 0.001 | 0.05 | 0.001 |
-| Unidad | 0.014 | 0.47 | 0.01 | 0.60 |
-| Familia × turno | 0.044 | 0.12 | 0.02 | |
+| Efecto | Pillai | Wilks | p (Pillai) | η² parcial | PERMANOVA p |
+|---|---|---|---|---|---|
+| Turno | 1.124 | 0.031 | < 0.001 | 0.56 | 0.001 |
+| Familia | 0.052 | 0.948 | 0.001 | 0.05 | 0.001 |
+| Unidad | 0.014 | 0.986 | 0.47 | 0.01 | 0.60 |
+| Familia × turno | 0.044 | 0.956 | 0.12 | 0.02 | |
+
+La lambda de Wilks es la parte de la variación que el efecto **no** explica: 0.031
+en turno indica una separación muy fuerte, y valores cercanos a 1 en los demás,
+diferencias pequeñas o nulas. Wilks y Pillai cuentan la misma historia.
 
 Los dos métodos coinciden en los tres factores. Hacer siete ANOVA separados serían
 28 pruebas, con 76 % de probabilidad de al menos un falso positivo.
@@ -213,6 +254,11 @@ turno acierta 99.8 % (azar 33.3 %), pero se apoya en pacientes y carga, no en la
 variables de riesgo.
 
 ![Biplot PC1–PC2](E3/figuras/biplot.png){width=55%}
+
+**Cómo leer el mapa, para el cliente.** El eje horizontal ordena los turnos según
+cuántos pacientes atienden y cuánto consume cada uno. El eje vertical es el riesgo:
+cuanto más arriba, menos cobertura y más desabasto. Lo que hay que vigilar es qué
+insumos suben en ese eje, sea cual sea el turno.
 
 ## 4. Limitaciones
 

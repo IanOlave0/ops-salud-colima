@@ -22,7 +22,7 @@ revisamos todos los cambios.
 
 | Qué se evaluó | Norma | Resultado |
 |---|---|---|
-| Calidad del producto | ISO/IEC 25010:2023 | **4.0 de 5** en promedio en las nueve características; la más baja es mantenibilidad (3) |
+| Calidad del producto | ISO/IEC 25010:2023 | **4.0 de 5** en promedio en las nueve características; las más bajas son mantenibilidad y protección (3) |
 | Calidad de los datos | ISO/IEC 25012:2008 | Exactitud 150 / 150, completitud de Oro 100 %, consistencia 12 / 12 reglas, trazabilidad 100 % |
 | Fiabilidad de la captura | Plan SQA (IEEE 730), objetivo OC-3 | Disponibilidad **99.3 %** en 14 días; **4 de 4** ranuras a tiempo desde la acción correctiva |
 | Auditoría | Las dos anteriores | 11 hallazgos, **0 críticos**: 7 cerrados, 2 parciales y 2 abiertos con plan |
@@ -143,7 +143,7 @@ resultado; **menor** afecta forma, documentación o mantenimiento.
 | AI-08 | Funciones de validación demasiado complejas | ISO/IEC 25010, mantenibilidad | Menor | **Abierto con plan** |
 | AI-09 | Registros PSP incompletos y sin estimaciones | PSP | Mayor | **Parcial:** horas de Ian reconstruidas; E4 sin registro |
 | AI-10 | README desactualizado | ISO/IEC 25010, capacidad de interacción | Menor | Cerrado |
-| AI-11 | 4 de 6 PR fusionados sin revisión | IEEE 730, revisiones | Menor | **Abierto:** depende de AI-02 |
+| AI-11 | 4 de los 6 PR auditados se fusionaron sin revisión | IEEE 730, revisiones | Menor | **Abierto:** depende de AI-02 |
 
 **Lo que la auditoría encontró bien:** ningún registro se borra en silencio (cada
 rechazo lleva uno de 41 motivos probados); el pipeline se reproduce byte a byte
