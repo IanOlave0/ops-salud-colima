@@ -22,7 +22,7 @@ el desabasto de ninguna clínica.
 | Reporte de inteligencia de 2 páginas para el cliente | — | ❌ no incluido en este paquete |
 | Video de 2 minutos para portafolio | — | ❌ no incluido en este paquete |
 
-Para regenerar el PDF: `docs/E4/pdf/generar.sh` (requiere `pandoc` y `weasyprint`).
+Para regenerar los PDF: `docs/E4/pdf/generar.sh` (los tres) o `docs/E4/pdf/generar.sh informe-estadistico` (uno). Requiere `pandoc` y `weasyprint`.
 
 ## 2. Ingeniería de Datos (4.2.3 Presentación de resultados)
 
@@ -37,6 +37,8 @@ Para regenerar el PDF: `docs/E4/pdf/generar.sh` (requiere `pandoc` y `weasyprint
 
 ## 3. Análisis Estadístico (informe técnico ejecutivo)
 
+**Informe aparte para la materia:** [`docs/informe-estadistico.pdf`](../informe-estadistico.pdf) (fuente: [`informe-estadistico.md`](../informe-estadistico.md)), agregado el 8 de diciembre de 2026 al moverse la entrega al 9.
+
 | Análisis | Resumen en el reporte | Detalle |
 |---|---|---|
 | Pronóstico (E1) | Parte I §5.1: Holt-Winters gana (RMSE 24.8); residuos y ARCH con sus límites | [`E1/pronostico.md`](../E1/pronostico.md), [`laboratorio/e1_pronostico.ipynb`](../../laboratorio/e1_pronostico.ipynb) |
@@ -46,6 +48,8 @@ Para regenerar el PDF: `docs/E4/pdf/generar.sh` (requiere `pandoc` y `weasyprint
 Cada análisis declara sus supuestos y si se cumplieron.
 
 ## 4. Calidad en los Sistemas de Información (hallazgos y recomendaciones con base en normas)
+
+**Reporte aparte para la materia:** [`docs/reporte-calidad.pdf`](../reporte-calidad.pdf) (fuente: [`reporte-calidad.md`](../reporte-calidad.md)), agregado el 8 de diciembre de 2026. Incluye la verificación de AI-05 con la bitácora al 8 de diciembre.
 
 | Lo que pide la rúbrica | Evidencia |
 |---|---|

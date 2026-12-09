@@ -83,3 +83,39 @@ El 3 de diciembre se cambió `bronce.yml`:
   la corrida no hace commit.
 
 Su efecto se medirá con la misma herramienta al cierre de E4 (`--actualizar`).
+
+## Verificación de la acción correctiva (8 de diciembre)
+
+Se repitió la medición con `--actualizar`. Corte de la bitácora:
+`2026-12-08T23:21:38Z`, con 33 ejecuciones.
+
+| Métrica | Periodo completo | Últimos 14 días |
+|---|---|---|
+| Ejecuciones terminadas (todas exitosas) | 33 | 18 |
+| Ranuras atendidas en ≤ 24 h | 27 de 28 (96.4 %) | 13 de 14 (92.9 %) |
+| Fallas | 1 | 1 |
+| **Disponibilidad A** | **99.6 %** | **99.3 %** |
+| Latencia mediana (h) | 8.1 | 8.75 |
+
+La ventana de 14 días todavía incluye la falla del 2 de diciembre, por eso sus
+cifras no cambian. Para ver el efecto del cambio se comparan las ranuras de antes
+y de después:
+
+| Ranuras | Atendidas | Latencia mediana | Latencia máxima |
+|---|---|---|---|
+| 20 nov a 3 dic (cron a las 13:00) | 13 de 14 | 8.75 h | 22.5 h |
+| 4 a 7 dic (minuto 17 y respaldo) | **4 de 4** | 8.4 h | 14.0 h |
+
+**Lectura.**
+
+- **El minuto 17 no redujo el retraso.** La mediana sigue en unas 8 h. El retraso
+  viene de la cola de GitHub, no de la hora en punto.
+- **La corrida de respaldo sí da margen.** El 7 de diciembre la ranura se atendió a
+  las 14 h, por la corrida de la madrugada. Desde el cambio, ninguna ranura pasó de
+  24 h.
+- **Cuatro ranuras son pocas** para afirmar que el problema quedó resuelto. Es una
+  señal a favor, no una prueba. La falla del 2 de diciembre sale de la ventana de
+  14 días el 17 de diciembre; si no hay otra, el cumplimiento por ranuras llegará a
+  100 %.
+
+**Estado de AI-05:** cerrado, con eficacia verificada en parte.
